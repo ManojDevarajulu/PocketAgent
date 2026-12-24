@@ -1,6 +1,6 @@
 <div align="center">
 
-<p><a href="README.md">English</a> • <a href="README.ko.md">한국어</a> • <a href="README.ja.md">日本語</a> • <strong>简体中文</strong></p>
+<p><a href="README.md">English</a> • <a href="README.ko.md">한국어</a> • <a href="README.ja.md">日本語</a> • <strong>简体中文</strong> • <a href="README.pt-BR.md">Português</a> • <a href="README.es.md">Español</a> • <a href="README.de.md">Deutsch</a></p>
 
 <img src="docs/assets/logo.png" alt="Pocket Agent" width="108" />
 
