@@ -1,7 +1,7 @@
 # Pocket Agent
 
 > Computer use for Android through a floating bubble. The agent runs on the phone: no PC, no ADB, no root, no
-> Pocket Agent server. Bring your own model API key. AGPL-3.0, Android 11 or newer.
+> Pocket Agent server. Bring your own model API key. MIT, Android 11 or newer.
 
 The app reads the screen through an Android AccessibilityService, asks the chosen model for one tool call at a
 time, and passes each action through a deterministic Kotlin safety gate that blocks banking, payment, password and
