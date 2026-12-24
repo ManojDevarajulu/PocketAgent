@@ -33,7 +33,9 @@ Works with Gemini, Claude, OpenAI, Groq, DeepSeek, OpenRouter, or local Ollama.
 </div>
 
 <p align="center">
-  <img src="docs/assets/demo.gif" alt="Pocket Agent autonomous navigation demo" width="300" />
+  <img src="docs/assets/demo.gif" alt="Pocket Agent starts directions to an address from a chat message" width="260" />
+  <img src="docs/assets/demo-alarm.gif" alt="Pocket Agent finds the sunset time and sets an alarm 30 minutes before it" width="260" />
+  <img src="docs/assets/demo-places.gif" alt="Pocket Agent finds a top rated biryani place on Google Maps" width="260" />
 </p>
 
 > [!TIP]
