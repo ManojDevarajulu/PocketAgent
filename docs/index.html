@@ -321,6 +321,21 @@ h3{font-size:19px;font-weight:600;margin:0 0 8px}
 .anim .trail.seen>li::after{transform:scaleY(1)}
 @keyframes up{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
 @keyframes phone{from{opacity:0;transform:translateY(60px) rotate(4deg)}to{opacity:1;transform:none}}
+
+/* Nav bar: room to breathe, languages in one menu */
+.brand{white-space:nowrap;flex:none}
+.bar nav{scrollbar-width:none}
+.bar .seg,.bar .install,.lang{flex:none}
+details.lang{position:relative;margin:0;padding:0;background:none;border-radius:0}
+.lang div a{white-space:nowrap}
+.lang summary{list-style:none;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:12px;background:var(--fill);font-size:13px;font-weight:500}
+.lang summary::-webkit-details-marker{display:none}
+.lang svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.lang div{position:absolute;right:0;top:calc(100% + 8px);z-index:25;min-width:180px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;display:grid}
+.lang div a{color:var(--ink);text-decoration:none;font-size:14px;padding:9px 12px;border-radius:8px}
+.lang div a:hover,.lang div a[aria-current]{background:var(--fill)}
+@media (max-width:480px){.bar nav{flex-wrap:wrap;justify-content:flex-start;gap:0;overflow:visible}.bar nav a{padding:6px 8px;font-size:13px}section{scroll-margin-top:130px}}
+@media (max-width:1000px){.bar{flex-wrap:wrap;gap:8px;padding-top:10px;padding-bottom:4px}.bar .seg{display:none}.bar .lang{margin-left:auto}.bar nav{order:3;width:100%;margin:0;padding-bottom:6px}section{scroll-margin-top:104px}}
 </style>
 </head>
 <body>
@@ -328,7 +343,8 @@ h3{font-size:19px;font-weight:600;margin:0 0 8px}
 <header class="top">
   <div class="wrap bar">
     <a class="brand" href="#top"><img src="assets/logo.svg" alt="">Pocket Agent</a>
-    <nav aria-label="Sections"><a href="#run">Real run</a><a href="#try">Try it</a><a href="#safety">Safety</a><a href="#model">Models</a><a href="#faq">FAQ</a><a href="ko/">KO</a><a href="ja/">JA</a><a href="zh/">中文</a><a href="pt-br/">PT</a><a href="es/">ES</a><a href="de/">DE</a></nav>
+    <nav aria-label="Sections"><a href="#run">Real run</a><a href="#try">Try it</a><a href="#safety">Safety</a><a href="#model">Models</a><a href="#faq">FAQ</a></nav>
+    <details class="lang"><summary aria-label="Language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>EN</summary><div><a href="./" lang="en" aria-current="page">English</a><a href="de/" lang="de">Deutsch</a><a href="es/" lang="es">Español</a><a href="pt-br/" lang="pt-BR">Português (Brasil)</a><a href="ko/" lang="ko">한국어</a><a href="ja/" lang="ja">日本語</a><a href="zh/" lang="zh-CN">简体中文</a></div></details>
     <div class="seg" role="group" aria-label="Theme">
     <button type="button" data-set="system">System</button>
     <button type="button" data-set="light">Light</button>
@@ -451,10 +467,6 @@ h3{font-size:19px;font-weight:600;margin:0 0 8px}
       <details><summary>No "Install anyway" option (temporary Play Protect toggle)</summary><p>Verify the SHA-256 checksum below, open <strong>Play Store → Profile → Play Protect → Settings</strong>, briefly turn off <strong>Scan apps with Play Protect</strong>, install the APK, and turn scanning right back on.</p></details>
       <details><summary>From a computer (ADB)</summary><p>With USB debugging enabled, run <code>adb install -r pocket-agent-v0.2.0.apk</code>.</p></details>
       <details><summary>You see a different message</summary><p>Rules change by country and over time. <a href="https://github.com/ManojDevarajulu/PocketAgent/issues">Open an issue</a> with the exact wording and your Android version.</p></details>
-      <h3>Download the APK directly</h3>
-      <p class="muted">pocket-agent-v0.2.0.apk, 8 MB. Its SHA-256 checksum:</p>
-      <span class="url">78a1b47b519212a62e4f17bc2918d9e3aa208e44e701abd40ee14319cfd635a9</span>
-      <div class="actions"><a class="btn secondary" href="https://github.com/ManojDevarajulu/PocketAgent/releases/latest">Open the latest release</a></div>
     </div>
   </div>
 </section>
@@ -648,6 +660,14 @@ h3{font-size:19px;font-weight:600;margin:0 0 8px}
     });
   });
   document.documentElement.classList.add('anim');
+})();
+</script>
+<script>
+(function () {
+  var menu = document.querySelector('.lang');
+  if (!menu) return;
+  document.addEventListener('click', function (e) { if (!menu.contains(e.target)) menu.open = false; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu.open = false; });
 })();
 </script>
 </body>
