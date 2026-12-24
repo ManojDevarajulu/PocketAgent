@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Agent: Skydive for Mobile — open-source Mobile AI agent for Android</title>
+<meta name="description" content="Skydive for Mobile — for ANY AI. Open-source Mobile AI agent for Android from a floating voice & tap bubble, with Gemini, Claude, OpenAI, Groq or Ollama. No PC, ADB or root.">
+<link rel="canonical" href="https://manojdevarajulu.github.io/PocketAgent/">
+<meta property="og:title" content="Pocket Agent for Android">
+<meta property="og:description" content="An open-source AI agent that taps through your apps, and asks before it sends or pays.">
+<meta property="og:url" content="https://manojdevarajulu.github.io/PocketAgent/">
+<meta property="og:image" content="https://manojdevarajulu.github.io/PocketAgent/assets/og.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pocket Agent">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pocket Agent: it uses your phone, and asks before it sends.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pocket Agent for Android">
+<meta name="twitter:description" content="An open-source AI agent that taps through your apps, and asks before it sends or pays.">
+<meta name="twitter:image" content="https://manojdevarajulu.github.io/PocketAgent/assets/og.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareApplication",
+   "name": "Pocket Agent",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Android 11 or newer",
+   "softwareVersion": "0.2.0",
+   "url": "https://manojdevarajulu.github.io/PocketAgent/",
+   "downloadUrl": "https://github.com/ManojDevarajulu/PocketAgent/releases/latest",
+   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "description": "Open-source AI agent that operates Android apps with your own API key and asks before actions it recognises as sending, paying or deleting."
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Do I need a computer or root?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. The app runs on the phone and uses Android's accessibility service. It needs Android 11 or newer."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is it free?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The app is free and open source under AGPL-3.0. Your AI provider may charge for model use. Some offer a free tier with limits."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What leaves my phone?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The text of the screens it works on, your task, and a screenshot when a vision model asks for one. It goes to your chosen provider. There is no Pocket Agent server or telemetry."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can it use my banking app?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Banking and payment apps are on a block list."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does it work with a model on my own computer?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, if the server has an https:// address. Android blocks plain http in this app."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "The Gemini model test fails. What now?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Version 0.2.0 has a known problem with Gemini. A fix is merged and will be in the next release. You can follow issue 8."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(assets/fonts/inter_regular.ttf)}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(assets/fonts/inter_medium.ttf)}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(assets/fonts/inter_semibold.ttf)}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(assets/fonts/inter_bold.ttf)}
+
+/* The app's own colour tokens, from res/values/tokens.xml and res/values-night/tokens.xml. */
+:root{--bg:#FAF6EE;--card:#FFFDF8;--line:#E7E0D0;--ink:#0B0B0F;--muted:#6B6558;--blue:#16233F;--on-blue:#fff;--accent:#FF8544;--on-accent:#111A33;--fill:rgba(138,122,90,.12);--hero:#16233F;--green:#34C759;--orange:#FF9500;--indigo:#5E5CE6;--t-blue:#2F6BFF;--gray:#8E8E93;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1C1C1E;--line:#38383A;--ink:#fff;--muted:#98989F;--blue:#8FB0FF;--on-blue:#000;--fill:rgba(118,118,128,.24);--hero:#1F3A78;--green:#30D158;--orange:#FF9F0A;--indigo:#6E6CF0;--t-blue:#3D7BFF;--gray:#636366;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#000;--card:#1C1C1E;--line:#38383A;--ink:#fff;--muted:#98989F;--blue:#8FB0FF;--on-blue:#000;--fill:rgba(118,118,128,.24);--hero:#1F3A78;--green:#30D158;--orange:#FF9F0A;--indigo:#6E6CF0;--t-blue:#3D7BFF;--gray:#636366;color-scheme:dark}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--blue)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:20px;padding-right:20px}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.05;letter-spacing:-.03em;font-weight:700}
+h2{font-size:clamp(26px,3.6vw,34px);line-height:1.15;letter-spacing:-.02em;font-weight:600;margin-bottom:10px}
+section{padding:64px 0}
+.muted{color:var(--muted)}
+.lead{font-size:18px;color:var(--muted);max-width:34em}
+
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:18px;padding-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;color:var(--ink)}
+.brand img{width:36px;height:36px}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px}
+.seg button{font:500 13px Inter,system-ui,sans-serif;color:var(--ink);background:none;border:0;border-radius:9px;padding:7px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 24px;border-radius:16px;font-weight:600;font-size:16px;text-decoration:none;border:0}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.secondary{background:var(--fill);color:var(--ink)}
+.btn:active{transform:scale(.97)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+@media (max-width:800px){section{padding:44px 0}}
+.phone{justify-self:center;width:min(280px,100%);border-radius:40px;padding:10px;background:var(--hero);box-shadow:0 24px 60px rgba(0,0,0,.24)}
+.phone video{display:block;width:100%;border-radius:31px;background:#000}
+
+.group{background:var(--card);border-radius:20px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden;list-style:none}
+.group>li{display:flex;gap:14px;padding:16px;position:relative}
+.group>li+li::before{content:"";position:absolute;top:0;left:60px;right:0;height:1px;background:var(--line)}
+.tile{flex:0 0 30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--t-blue)}
+.tile svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile.green{background:var(--green)}.tile.orange{background:var(--orange)}.tile.indigo{background:var(--indigo)}.tile.gray{background:var(--gray)}
+.group strong{display:block;font-weight:500}
+.group span.sub{display:block;font-size:14px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+
+/* The confirmation sheet, as ui/ConfirmCard.kt draws it. */
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px 20px 16px;box-shadow:0 18px 44px rgba(0,0,0,.14);max-width:400px;width:100%;justify-self:center}
+.sheet-head{display:flex;gap:12px;align-items:center}
+.sheet-head img{width:40px;height:40px}
+.sheet-head small{display:block;font-size:13px;color:var(--muted)}
+.sheet-head b{display:block;font-size:20px;font-weight:600;letter-spacing:-.01em}
+.sheet dl{background:var(--bg);border-radius:16px;padding:2px 14px;margin-top:16px}
+.sheet dl div{display:flex;gap:14px;padding:11px 0}
+.sheet dl div+div{border-top:1px solid var(--line)}
+.sheet dt{width:62px;flex:none;font-size:13px;color:var(--muted)}
+.sheet dd{font-size:15px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.choices button{font:600 16px Inter,system-ui,sans-serif;min-height:54px;border:0;border-radius:16px;background:var(--fill);color:var(--ink);cursor:pointer}
+.sheet p{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;min-height:3em}
+
+.steps{counter-reset:s}
+.steps>li::before{display:none}
+.steps>li{counter-increment:s}
+.steps>li>i{flex:0 0 30px;height:30px;border-radius:15px;background:var(--blue);color:var(--on-blue);display:grid;place-items:center;font-style:normal;font-weight:600;font-size:14px}
+.steps>li>i::after{content:counter(s)}
+
+.qr{display:block;width:196px;height:196px;background:#fff;border-radius:16px;padding:8px;justify-self:center}
+.url{display:block;margin-top:16px;font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(--fill);border-radius:12px;padding:12px;word-break:break-all;user-select:all}
+
+details{background:var(--card);border-radius:16px;margin-top:10px;padding:0 18px}
+summary{cursor:pointer;font-weight:500;padding:16px 0}
+details p{color:var(--muted);padding-bottom:16px}
+
+footer{padding:32px 0 110px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer a{margin-right:16px;display:inline-block;padding:4px 0}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:active{transform:none}}
+
+/* Layout */
+::selection{background:var(--accent);color:var(--on-accent)}
+h1,h2{text-wrap:balance}
+header{position:relative}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:64px;align-items:center;min-height:min(760px,calc(100svh - 72px));padding-top:12px;padding-bottom:40px}
+.hero h1 span{display:block}
+.hero .phone{width:fit-content}
+.hero .phone video{height:min(600px,calc(100svh - 150px));min-height:420px;width:auto;aspect-ratio:9/19.5;object-fit:cover}
+.side{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:56px;align-items:start}
+.side .group,.side details:first-of-type{margin-top:0}
+.repo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center;background:var(--card);border-radius:28px;padding:40px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.repo .actions{margin-top:18px}
+@media (max-width:900px){
+.hero,.side,.repo{grid-template-columns:minmax(0,1fr);gap:28px}
+.hero{min-height:0;padding-top:20px}
+.hero .phone{width:min(280px,100%)}
+.hero .phone video{height:auto;min-height:0;width:100%}
+}
+@media (max-width:900px){section.band{padding-left:0;padding-right:0}}
+
+/* Try it: the app's bubble, task sheet, captions and cards, played in the page */
+.try{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:56px;align-items:center}
+.picks{display:grid;gap:10px;margin-top:24px;max-width:440px}
+.picks button{font:500 16px Inter,system-ui,sans-serif;text-align:left;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:16px;padding:14px 16px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.picks button small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.picks button[aria-pressed=true]{border-color:var(--accent)}
+.sim{justify-self:center;width:min(320px,100%);height:620px;border-radius:44px;padding:10px;background:var(--hero);box-shadow:0 24px 60px rgba(0,0,0,.24)}
+.screen{position:relative;height:100%;border-radius:35px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.appbar{padding:18px 18px 12px;font-weight:600;background:var(--card);border-bottom:1px solid var(--line)}
+.stage{flex:1;padding:14px;display:flex;flex-direction:column;gap:8px}
+.msg{align-self:flex-start;background:var(--card);border-radius:16px;padding:9px 13px;font-size:14px;max-width:85%}
+.msg.me{align-self:flex-end;background:var(--blue);color:var(--on-blue)}
+.field{margin-top:auto;display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:11px 14px;font-size:14px}
+.field b{color:var(--t-blue);font-weight:600}
+.route{flex:1;border-radius:18px;background:var(--fill);display:grid;place-items:center}
+.route svg{width:80%;fill:none;stroke:var(--t-blue);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.hit{outline:3px solid var(--accent);outline-offset:2px}
+.orb{position:absolute;right:12px;top:42%;width:48px;height:48px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.25);display:grid;place-items:center;z-index:2}
+.orb img{width:30px;height:30px}
+.caption{position:absolute;right:68px;top:calc(42% + 8px);max-width:200px;background:var(--hero);color:#fff;font-size:13px;font-weight:500;border-radius:16px;padding:7px 12px;z-index:2}
+.caption:empty{display:none}
+.pop{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;animation:rise .42s cubic-bezier(.16,1,.3,1)}
+.pop.sheet{max-width:none;width:auto;padding:16px 16px 14px}
+.pop.sheet dl div{padding:8px 0}
+.task{display:flex;gap:10px;align-items:flex-end;margin-top:12px;background:var(--fill);border-radius:18px;padding:10px 10px 10px 14px;font-size:14px;min-height:64px}
+.task span{flex:1;align-self:center}
+.task i{flex:0 0 36px;height:36px;border-radius:18px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-style:normal;font-weight:700}
+@keyframes rise{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+
+/* Where your data goes */
+.path{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:28px}
+.node{background:var(--card);border-radius:20px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.08);height:100%}
+.node strong{display:block;font-size:18px;font-weight:600}
+.node span{display:block;color:var(--muted);font-size:14px;margin-top:6px}
+.wire{text-align:center;font-size:13px;color:var(--muted);max-width:160px}
+.wire svg{display:block;width:120px;height:24px;margin:0 auto 6px;fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:900px){.try,.path{grid-template-columns:minmax(0,1fr);gap:24px}.sim{height:580px}.wire{margin:0 auto}.wire svg{transform:rotate(90deg);height:40px;width:60px}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+
+/* One recorded run: real frames, moved with Embla Carousel */
+.run{overflow:hidden}
+.run-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.arrows{display:flex;gap:8px}
+.arrows button{width:48px;height:48px;border-radius:24px;border:0;background:var(--fill);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.arrows button:disabled{opacity:.35;cursor:default}
+.arrows svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.embla{margin-top:32px;cursor:grab;touch-action:pan-y pinch-zoom}
+.embla:active{cursor:grabbing}
+.reel{display:flex;gap:24px}
+.reel figure{flex:0 0 min(290px,72vw);min-width:0}
+.reel img{display:block;width:100%;height:auto;aspect-ratio:540/1196;object-fit:cover;border-radius:28px;background:#000;user-select:none}
+.reel figcaption{padding-top:14px;font-size:15px;color:var(--muted)}
+.reel figcaption b{display:block;color:var(--ink);font-weight:600;font-size:17px}
+
+/* Nav bar */
+header.top{position:sticky;top:0;z-index:20;padding:0;display:block;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:20px;min-height:64px}
+.bar nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.bar nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:10px;white-space:nowrap}
+.bar nav a:hover{color:var(--ink);background:var(--fill)}
+.install{background:var(--accent);color:var(--on-accent);font-weight:600;font-size:14px;text-decoration:none;border-radius:12px;padding:9px 18px}
+section{scroll-margin-top:64px}
+/* Full-width bands */
+.band.tint{background:var(--card)}
+.band.tint .group,.band.tint details{background:var(--bg)}
+.band.blue{background:var(--hero);color:#fff}
+.band.blue .lead,.band.blue .muted{color:rgba(255,255,255,.8)}
+.two{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:56px;align-items:start}
+.two h2{font-size:clamp(32px,5vw,52px)}
+/* Provider picker */
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.pills button{font:500 15px Inter,system-ui,sans-serif;border:0;border-radius:18px;padding:9px 16px;background:var(--fill);color:var(--ink);cursor:pointer}
+.pills button[aria-pressed=true]{background:var(--blue);color:var(--on-blue)}
+.flowline{stroke-dasharray:8 10;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-18}}
+/* Draggable bubble */
+.dock{position:fixed;z-index:30;right:14px;bottom:18px}
+.bubble{width:56px;height:56px;border-radius:28px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.25);display:grid;place-items:center;cursor:grab;touch-action:none}
+.bubble img{width:34px;height:34px;pointer-events:none}
+.menu{position:absolute;bottom:66px;right:0;width:200px;background:var(--card);border-radius:20px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.28);display:grid;gap:2px}
+.menu[hidden]{display:none}
+.menu a{text-decoration:none;color:var(--ink);padding:8px 6px;border-radius:8px}
+.menu a:hover{background:var(--fill)}
+.dock.left .menu{right:auto;left:0}
+.dock.high .menu{bottom:auto;top:66px}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr);gap:20px}.bar{flex-wrap:wrap;gap:8px;padding-top:8px}.bar .seg{display:none}.install{margin-left:auto}.bar nav{order:3;width:100%;margin:0;padding-bottom:6px}section{scroll-margin-top:100px}}
+@media (prefers-reduced-motion:reduce){.flowline{animation:none}}
+
+/* Install guide */
+h3{font-size:19px;font-weight:600;margin:0 0 8px}
+.guide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:28px;align-items:start}
+.guide details+h3{margin-top:28px}
+.trail>li::after{content:"";position:absolute;left:30px;top:50px;bottom:-12px;width:2px;background:var(--blue);z-index:1}
+.trail>li:last-child::after{display:none}
+.trail>li+li::before{display:none}
+@media (max-width:900px){.guide{grid-template-columns:minmax(0,1fr)}}
+
+/* Motion. Everything is visible without it; .anim is only set when the visitor allows motion. */
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.anim .hero h1 span{animation:up .8s cubic-bezier(.16,1,.3,1) both}
+.anim .hero h1 span+span{animation-delay:.14s}
+.anim .hero .lead,.anim .hero .actions{animation:up .8s .28s cubic-bezier(.16,1,.3,1) both}
+.anim .hero .phone{animation:phone 1s .1s cubic-bezier(.16,1,.3,1) both}
+.anim [data-in]>*{opacity:0;transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1),clip-path .8s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i)*90ms)}
+.anim [data-in=right]>*{transform:translateX(70px)}
+.anim [data-in=side]>*{transform:translateX(-32px)}
+.anim [data-in=pop]>*{transform:scale(.8)}
+.anim [data-in=wipe]>*{clip-path:inset(0 100% 0 0)}
+.anim [data-in=up]>*{transform:translateY(28px)}
+.anim [data-in].seen>*{opacity:1;transform:none;clip-path:inset(0 0 0 0)}
+.anim .trail>li::after{transform:scaleY(0);transform-origin:top;transition:transform .5s ease-out;transition-delay:calc(var(--i)*220ms + .3s)}
+.anim .trail.seen>li::after{transform:scaleY(1)}
+@keyframes up{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes phone{from{opacity:0;transform:translateY(60px) rotate(4deg)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top"><img src="assets/logo.svg" alt="">Pocket Agent</a>
+    <nav aria-label="Sections"><a href="#run">Real run</a><a href="#try">Try it</a><a href="#safety">Safety</a><a href="#model">Models</a><a href="#faq">FAQ</a></nav>
+    <div class="seg" role="group" aria-label="Theme">
+    <button type="button" data-set="system">System</button>
+    <button type="button" data-set="light">Light</button>
+    <button type="button" data-set="dark">Dark</button>
+  </div>
+    <a class="install" href="#install">Install</a>
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+</header>
+
+<main id="top">
+<section class="wrap hero">
+  <div>
+    <h1><span>It uses your phone.</span> <span>It asks before it sends.</span></h1>
+    <p class="lead" style="margin-top:16px"><strong>Skydive for Mobile — for ANY AI.</strong> Tap the floating bubble over any app, speak or type, and Pocket Agent works through your phone with Gemini, Claude, OpenAI, Groq, or Ollama.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/ManojDevarajulu/PocketAgent/releases/latest">Download for Android 11+</a>
+      <a class="btn secondary" href="https://github.com/ManojDevarajulu/PocketAgent">View on GitHub</a>
+    </div>
+    <p class="muted" style="margin-top:14px;font-size:14px">No PC, no ADB, no root, no Pocket Agent server.</p>
+  </div>
+  <div class="phone">
+    <video src="assets/demo-directions-edit.mp4" muted loop playsinline controls preload="metadata" aria-label="Screen recording of Pocket Agent working through a task"></video>
+  </div>
+</section>
+
+<section class="wrap run" id="run">
+  <div class="run-head">
+    <div><h2>A real run, screen by screen</h2><p class="lead">Frames from one recorded task. Times and steps vary with the model and the phone.</p></div>
+    <div class="arrows">
+      <button type="button" id="prev" aria-label="Previous screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" id="next" aria-label="Next screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+  <div class="embla" id="embla">
+    <div class="reel">
+      <figure><img src="assets/shots/run-1.jpg" width="540" height="1196" loading="lazy" draggable="false" alt="Pocket Agent's shortcut sheet open over a chat"><figcaption><b>Ask from any screen</b>The bubble opens shortcuts over the chat.</figcaption></figure>
+      <figure><img src="assets/shots/run-2.jpg" width="540" height="1196" loading="lazy" draggable="false" alt="A chat message asking to meet at a coffee shop"><figcaption><b>The address is in a message</b>One tap on Take me to an address.</figcaption></figure>
+      <figure><img src="assets/shots/run-4.jpg" width="540" height="1196" loading="lazy" draggable="false" alt="Maps searching for the best route"><figcaption><b>Finding the route</b>You can watch, or stop it from the bubble.</figcaption></figure>
+      <figure><img src="assets/shots/run-5.jpg" width="540" height="1196" loading="lazy" draggable="false" alt="The route shown with Pocket Agent's Done summary"><figcaption><b>Done in 20 s, 5 steps</b>The summary says what it did.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="wrap try" id="try">
+  <div>
+    <h2>Try it before you install</h2>
+    <p class="lead">Pick a task and watch what Pocket Agent would show you. This is a simulation in your browser: nothing is sent and no AI is called.</p>
+    <div class="picks" role="group" aria-label="Example tasks">
+      <button type="button" data-run="send">Tell Alex I'm running late<small>Stops to ask before sending</small></button>
+      <button type="button" data-run="route">Directions to the station<small>A one-step shortcut</small></button>
+      <button type="button" data-run="bank">Send money from my bank app<small>Refused: banking apps are blocked</small></button>
+    </div>
+  </div>
+  <div class="sim">
+    <div class="screen">
+      <div class="appbar" id="appbar">Home</div>
+      <div class="stage" id="stage"></div>
+      <div class="caption" id="caption" aria-live="polite"></div>
+      <div class="orb"><img src="assets/logo.svg" alt=""></div>
+      <div id="pop"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band blue" id="safety">
+  <div class="wrap two">
+    <h2>You decide the risky part</h2>
+    <div>
+      <p class="lead">When it recognises a button that sends, pays, posts or deletes, it stops and shows you what will happen. The rules are plain code, so the AI model cannot lower them.</p>
+      <p class="muted" style="margin-top:14px">No set of rules catches every button. An unusual or unlabelled one can be missed, so keep an eye on tasks that matter.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="features">
+  <div class="wrap">
+  <h2>What it can do</h2>
+  <div class="cols">
+    <ul class="group">
+      <li><span class="tile indigo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg></span><div><strong>Voice loop</strong><span class="sub">Speak a task, hear what it is doing, and approve by voice.</span></div></li>
+      <li><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div><strong>One-step shortcuts</strong><span class="sub">Directions, alarms, timers, searches and calendar events.</span></div></li>
+      <li><span class="tile orange"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></span><div><strong>Record my routine</strong><span class="sub">Do a task once and get a playbook draft of the buttons you tapped.</span></div></li>
+    </ul>
+    <ul class="group">
+      <li><span class="tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 7H3s3 0 3-7M10 20h4"/></svg></span><div><strong>Notifications, if you allow them</strong><span class="sub">Reads and replies to messages. Verification codes are masked from the AI.</span></div></li>
+      <li><span class="tile gray"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></span><div><strong>Computer Link, off by default</strong><span class="sub">Send tasks from Claude Code or Cursor over your Wi-Fi. You approve each one.</span></div></li>
+      <li><span class="tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.500 8-8 10-4.500-2-8-5-8-10V6z"/></svg></span><div><strong>Apps it never touches</strong><span class="sub">Banking, payments, password managers and system settings.</span></div></li>
+    </ul>
+  </div>
+  </div>
+</section>
+
+<section class="wrap" id="model">
+  <h2>Bring your own AI</h2>
+  <p class="lead">There is no built-in model list. Use any model that supports tool calling, and pay your provider directly. Pick one to see where your data goes.</p>
+  <div class="pills" role="group" aria-label="AI provider"><button type="button" data-to="Anthropic" aria-pressed="true">Anthropic</button><button type="button" data-to="OpenAI" aria-pressed="false">OpenAI</button><button type="button" data-to="Google" aria-pressed="false">Gemini</button><button type="button" data-to="Groq" aria-pressed="false">Groq</button><button type="button" data-to="DeepSeek" aria-pressed="false">DeepSeek</button><button type="button" data-to="OpenRouter" aria-pressed="false">OpenRouter</button><button type="button" data-to="your own server" aria-pressed="false">Ollama over HTTPS</button><button type="button" data-to="the address you enter" aria-pressed="false">Custom endpoint</button></div>
+  <div class="path">
+    <div class="node"><strong>Your phone</strong><span>Your key is encrypted with Android Keystore (AES-256 GCM) and sent only to your provider. Password fields are left out, and verification codes are masked.</span></div>
+    <div class="wire"><svg viewBox="0 0 120 24" aria-hidden="true"><path class="flowline" d="M4 12h112"/><path d="M106 4l10 8-10 8"/></svg>Screen text and your task</div>
+    <div class="node"><strong id="dest" aria-live="polite">Anthropic</strong><span>A screenshot goes too when a vision model asks for one. There is no Pocket Agent server in between.</span></div>
+  </div>
+</section>
+
+<section class="wrap" id="install">
+  <h2>Install it</h2>
+  <p class="lead">Android 11 or newer. The easiest way is Obtainium, which also tells you about updates.</p>
+  <div class="guide">
+    <ul class="group steps trail">
+      <li><i></i><div><strong>Get <a href="https://github.com/ImranR98/Obtainium/releases/latest">Obtainium</a></strong><span class="sub">A free, open-source app that installs straight from GitHub releases.</span></div></li>
+      <li><i></i><div><strong>Add this address</strong><span class="sub">In Obtainium, tap Add app, paste it, then tap Install.</span><span class="url">https://github.com/ManojDevarajulu/PocketAgent</span></div></li>
+      <li><i></i><div><strong>Add your AI key</strong><span class="sub">Choose a provider, paste the key and tap Test the model.</span></div></li>
+      <li><i></i><div><strong>Switch on accessibility</strong><span class="sub">On Android 13 or newer, if it is greyed out: open App info, tap the three-dot menu, then Allow restricted settings.</span></div></li>
+      <li><i></i><div><strong>Turn on the bubble</strong><span class="sub">Microphone and notification access are optional.</span></div></li>
+    </ul>
+    <div>
+      <h3>If Play Protect blocks it</h3>
+      <p class="muted">You may see "App blocked to protect your device". In some countries Google shows this for apps from outside the Play Store that ask for accessibility or notification access, because scammers abuse those permissions.</p>
+      <details><summary>There is a More details option</summary><p>Open it and choose Install anyway.</p></details>
+      <details><summary>There is no such option</summary><p>Install through Obtainium. It worked in our test on an Android 16 phone where the browser download was blocked. We don't recommend turning Play Protect off.</p></details>
+      <details><summary>You have a computer</summary><p>With USB debugging on, run <code>adb install -r pocket-agent-v0.2.0.apk</code>.</p></details>
+      <details><summary>You see a different message</summary><p>Rules change by country and over time. <a href="https://github.com/ManojDevarajulu/PocketAgent/issues">Open an issue</a> with the exact wording and your Android version.</p></details>
+      <h3>Download the APK directly</h3>
+      <p class="muted">pocket-agent-v0.2.0.apk, 8 MB. Its SHA-256 checksum:</p>
+      <span class="url">78a1b47b519212a62e4f17bc2918d9e3aa208e44e701abd40ee14319cfd635a9</span>
+      <div class="actions"><a class="btn secondary" href="https://github.com/ManojDevarajulu/PocketAgent/releases/latest">Open the latest release</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="fdroid">
+  <div class="repo">
+  <div>
+    <h2>Or add the F-Droid repository</h2>
+    <p class="lead">Scan the code on your phone, or open the link in F-Droid, Neo Store or Droid-ify.</p>
+    <span class="url">https://manojdevarajulu.github.io/PocketAgent/repo</span>
+    <div class="actions"><a class="btn secondary" href="fdroidrepos://manojdevarajulu.github.io/PocketAgent/repo">Add repository</a></div>
+  </div>
+  <img class="qr" src="assets/fdroid-qr.svg" width="196" height="196" alt="QR code for the Pocket Agent F-Droid repository">
+  </div>
+</section>
+
+<section class="band tint" id="faq">
+  <div class="wrap side">
+  <h2>Questions</h2>
+  <div>
+  <details><summary>Do I need a computer or root?</summary><p>No. The app runs on the phone and uses Android's accessibility service. It needs Android 11 or newer.</p></details>
+  <details><summary>Is it free?</summary><p>The app is free and open source under AGPL-3.0. Your AI provider may charge for model use. Some offer a free tier with limits.</p></details>
+  <details><summary>What leaves my phone?</summary><p>The text of the screens it works on, your task, and a screenshot when a vision model asks for one. It goes to your chosen provider. There is no Pocket Agent server or telemetry.</p></details>
+  <details><summary>Can it use my banking app?</summary><p>No. Banking and payment apps are on a block list.</p></details>
+  <details><summary>Does it work with a model on my own computer?</summary><p>Yes, if the server has an <code>https://</code> address. Android blocks plain <code>http</code> in this app.</p></details>
+  <details><summary>Is this like Skydive for Android?</summary><p>Yes—for any AI, with zero vendor lock-in. OpenAI's Skydive is tied to ChatGPT on desktop; Pocket Agent floats a screen-watching voice and tap bubble over any Android app using your own official Gemini, Claude, OpenAI, Groq, DeepSeek, or Ollama keys.</p></details>
+  <details><summary>The Gemini model test fails. What now?</summary><p>Version 0.2.0 has a known problem with Gemini. A fix is merged and will be in the next release. You can follow <a href="https://github.com/ManojDevarajulu/PocketAgent/issues/8">issue 8</a>.</p></details>
+  </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <a href="https://github.com/ManojDevarajulu/PocketAgent">GitHub</a>
+  <a href="https://github.com/ManojDevarajulu/PocketAgent/blob/main/docs/SECURITY_MODEL.md">Security model</a>
+  <a href="https://github.com/ManojDevarajulu/PocketAgent/blob/main/ACCEPTABLE_USE.md">Acceptable use</a>
+  <a href="https://github.com/ManojDevarajulu/PocketAgent/issues/new">Report a problem</a>
+  <p>No tracking and no cookies on this page. Inter typeface under the SIL Open Font License.</p>
+</footer>
+
+<div class="dock" id="dock">
+  <div class="menu" id="menu" hidden><b>What should I do?</b><a href="#try">Try the demo</a><a href="#install">Install it</a><a href="https://github.com/ManojDevarajulu/PocketAgent">See the code</a></div>
+  <button class="bubble" id="bubble" type="button" aria-expanded="false" aria-controls="menu" aria-label="Pocket Agent menu. You can drag this bubble."><img src="assets/logo.svg" alt="" draggable="false"></button>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement, buttons = document.querySelectorAll('[data-set]');
+  function apply(mode) {
+    if (mode === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode);
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === mode)); });
+  }
+  var saved = 'system';
+  try { saved = localStorage.getItem('theme') || 'system'; } catch (e) {}
+  apply(saved);
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      apply(b.dataset.set);
+      try { localStorage.setItem('theme', b.dataset.set); } catch (e) {}
+    });
+  });
+  document.querySelectorAll('[data-say]').forEach(function (b) {
+    b.addEventListener('click', function () { document.getElementById('say').textContent = b.dataset.say; });
+  });
+  var video = document.querySelector('video');
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) video.play().catch(function () {});
+})();
+</script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var run = 0, picks = document.querySelectorAll('[data-run]');
+  function wait(ms, id) { return new Promise(function (ok) { setTimeout(function () { if (id === run) ok(); }, ms); }); }
+  function screen(title, html) { $('appbar').textContent = title; $('stage').innerHTML = html; }
+  function say(t) { $('caption').textContent = t; }
+  function pop(html) { $('pop').innerHTML = html ? '<div class="sheet pop">' + html + '</div>' : ''; }
+  function head(small, big) { return '<div class="sheet-head"><img src="assets/logo.svg" alt=""><div><small>' + small + '</small><b>' + big + '</b></div></div>'; }
+  async function ask(text, id) {
+    say(''); pop(head("I'll look at what's on your screen.", 'What should I do?') + '<div class="task"><span></span><i>&#8593;</i></div>');
+    var out = $('pop').querySelector('.task span');
+    for (var i = 1; i <= text.length; i++) { await wait(28, id); out.textContent = text.slice(0, i); }
+    await wait(600, id); pop('');
+  }
+  function confirmCard(id) {
+    return new Promise(function (ok) {
+      pop(head('Pocket Agent wants to', 'Allow this action?') + '<dl><div><dt>App</dt><dd>Messages</dd></div><div><dt>Action</dt><dd>Tapping Send</dd></div><div><dt>Will send</dt><dd>I\'m running 10 minutes late</dd></div></dl><div class="choices"><button type="button">Decline</button><button type="button">Allow</button></div>');
+      $('pop').querySelectorAll('button').forEach(function (b, i) { b.onclick = function () { if (id === run) { pop(''); ok(i === 1); } }; });
+    });
+  }
+  var chat = '<div class="msg">Are you close?</div>';
+  var tasks = {
+    send: async function (id) {
+      screen('Home', ''); await ask("Tell Alex I'm running late", id);
+      say('Opening Messages'); await wait(900, id);
+      screen('Alex', chat + '<div class="field"><span>Message</span><b>Send</b></div>');
+      say('Typing into Message'); $('stage').querySelector('.field').classList.add('hit'); await wait(900, id);
+      screen('Alex', chat + '<div class="field"><span>I\'m running 10 minutes late</span><b class="hit">Send</b></div>');
+      say('Tapping Send'); await wait(900, id); say('');
+      var yes = await confirmCard(id);
+      if (yes) { screen('Alex', chat + '<div class="msg me">I\'m running 10 minutes late</div>'); pop(head('Done', 'Message sent')); }
+      else { pop(head('Stopped', 'Nothing was sent')); }
+    },
+    route: async function (id) {
+      screen('Home', ''); await ask('Directions to the station', id);
+      say('Starting directions'); await wait(1000, id);
+      screen('Maps', '<div class="route"><svg viewBox="0 0 100 140" aria-label="A route on a map"><path d="M20 125V92h46V55H34V18h42"/><circle cx="76" cy="18" r="6"/></svg></div>');
+      await wait(700, id); say(''); pop(head('Done', 'Directions are open'));
+    },
+    bank: async function (id) {
+      screen('Home', ''); await ask('Send money from my bank app', id);
+      say('Opening Bank'); await wait(1000, id); say('');
+      pop(head('Stopped', 'Banking apps are blocked') + '<p>Pocket Agent does not read or tap them.</p>');
+    }
+  };
+  function start(name) {
+    run++;
+    picks.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.run === name)); });
+    tasks[name](run);
+  }
+  picks.forEach(function (b) { b.addEventListener('click', function () { start(b.dataset.run); }); });
+  var seen = new IntersectionObserver(function (e) {
+    if (e[0].isIntersecting) { seen.disconnect(); if (!run) start('send'); }
+  }, { threshold: 0.4 });
+  seen.observe(document.getElementById('try'));
+})();
+</script>
+<script src="assets/vendor/embla-carousel.umd.js"></script>
+<script>
+(function () {
+  if (!window.EmblaCarousel) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var api = EmblaCarousel(document.getElementById('embla'), { align: 'start', containScroll: 'trimSnaps', duration: reduce ? 0 : 25 });
+  var prev = document.getElementById('prev'), next = document.getElementById('next');
+  prev.onclick = function () { api.scrollPrev(); };
+  next.onclick = function () { api.scrollNext(); };
+  function sync() { prev.disabled = !api.canScrollPrev(); next.disabled = !api.canScrollNext(); }
+  api.on('select', sync).on('reInit', sync);
+  sync();
+})();
+</script>
+<script>
+(function () {
+  document.querySelectorAll('[data-to]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-to]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      document.getElementById('dest').textContent = b.dataset.to;
+    });
+  });
+  var dock = document.getElementById('dock'), bubble = document.getElementById('bubble'), menu = document.getElementById('menu');
+  var start = null, moved = false;
+  function open(yes) { menu.hidden = !yes; bubble.setAttribute('aria-expanded', String(yes)); }
+  function place(x, y) {
+    x = Math.max(14, Math.min(x, document.documentElement.clientWidth - 70)); y = Math.max(74, Math.min(y, innerHeight - 70));
+    dock.style.left = x + 'px'; dock.style.top = y + 'px'; dock.style.right = dock.style.bottom = 'auto';
+    dock.classList.toggle('left', x < document.documentElement.clientWidth / 2); dock.classList.toggle('high', y < 260);
+  }
+  bubble.addEventListener('pointerdown', function (e) {
+    var r = dock.getBoundingClientRect(); start = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top }; moved = false;
+    bubble.setPointerCapture(e.pointerId);
+  });
+  bubble.addEventListener('pointermove', function (e) {
+    if (!start || (!moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 6)) return;
+    moved = true; open(false); place(e.clientX - start.dx, e.clientY - start.dy);
+  });
+  function drop() {
+    if (start && moved) { var r = dock.getBoundingClientRect(), w = document.documentElement.clientWidth; place(r.left + 28 < w / 2 ? 14 : w - 70, r.top); }
+    start = null;
+  }
+  bubble.addEventListener('pointerup', drop); bubble.addEventListener('pointercancel', drop);
+  bubble.addEventListener('click', function () { if (moved) { moved = false; return; } open(menu.hidden); });
+  menu.addEventListener('click', function () { open(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { open(false); } });
+  addEventListener('resize', function () { dock.removeAttribute('style'); dock.classList.remove('left', 'high'); });
+})();
+</script>
+<script>
+(function () {
+  var bar = document.getElementById('progress');
+  function progress() { var max = document.documentElement.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, scrollY / max) : 0) + ')'; }
+  addEventListener('scroll', progress, { passive: true }); addEventListener('resize', progress); progress();
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.IntersectionObserver) return;
+  var groups = [['.reel', 'right'], ['.picks', 'side'], ['#safety .two', 'wipe'], ['#features .group', 'side'], ['.pills', 'pop'], ['.path', 'up'], ['.trail', 'up'], ['.repo', 'pop'], ['#faq .side > div', 'side']];
+  var watcher = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('seen'); watcher.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  groups.forEach(function (g) {
+    document.querySelectorAll(g[0]).forEach(function (el) {
+      el.setAttribute('data-in', g[1]);
+      Array.prototype.forEach.call(el.children, function (child, i) { child.style.setProperty('--i', Math.min(i, 8)); });
+      watcher.observe(el);
+    });
+  });
+  document.documentElement.classList.add('anim');
+})();
+</script>
+</body>
+</html>

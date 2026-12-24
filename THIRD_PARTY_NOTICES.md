@@ -89,3 +89,11 @@ SOFTWARE.
 * **Component:** AndroidX Core, AppCompat, Material Components, Lifecycle
 * **Copyright:** Copyright The Android Open Source Project
 * **License:** Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+
+---
+
+## 5. Embla Carousel (website only)
+
+* **Component:** `docs/assets/vendor/embla-carousel.umd.js`, version 8.6.0
+* **Copyright:** Copyright (c) David Jerleke
+* **License:** MIT, full text in `docs/assets/vendor/embla-carousel.LICENSE`

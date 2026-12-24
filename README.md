@@ -4,9 +4,8 @@
 
 # Pocket Agent
 
-**Computer Use for Android via Floating Bubble — No PC, No ADB, No Root.**
-
-An on-device AI agent that operates your apps with your own model key and no Pocket Agent server.
+**Skydive for Mobile — for ANY AI.**  
+An on-device Mobile AI agent for Android via Floating Bubble — No PC, No ADB, No Root. Works with Gemini, Claude, OpenAI, Groq, DeepSeek, or local Ollama with no Pocket Agent server.
 
 <a href="https://github.com/ManojDevarajulu/PocketAgent/releases/latest"><img src="https://img.shields.io/badge/Download%20APK-Android%2011%2B-2ea043?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
 
