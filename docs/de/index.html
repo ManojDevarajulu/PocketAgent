@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Agent: Skydive für Mobilgeräte — quelloffener Mobile-AI-Agent für Android</title>
+<meta name="description" content="Skydive für Mobilgeräte — für jede KI. Quelloffener Mobile-AI-Agent für Android per schwebender Bubble mit Gemini, Claude, OpenAI, Groq oder Ollama. Kein PC, kein ADB, kein Root.">
+<link rel="canonical" href="https://manojdevarajulu.github.io/PocketAgent/de/">
+<link rel="alternate" hreflang="en" href="https://manojdevarajulu.github.io/PocketAgent/">
+<link rel="alternate" hreflang="ko" href="https://manojdevarajulu.github.io/PocketAgent/ko/">
+<link rel="alternate" hreflang="ja" href="https://manojdevarajulu.github.io/PocketAgent/ja/">
+<link rel="alternate" hreflang="zh-CN" href="https://manojdevarajulu.github.io/PocketAgent/zh/">
+<link rel="alternate" hreflang="pt-BR" href="https://manojdevarajulu.github.io/PocketAgent/pt-br/">
+<link rel="alternate" hreflang="es" href="https://manojdevarajulu.github.io/PocketAgent/es/">
+<link rel="alternate" hreflang="de" href="https://manojdevarajulu.github.io/PocketAgent/de/">
+<link rel="alternate" hreflang="x-default" href="https://manojdevarajulu.github.io/PocketAgent/">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(../assets/fonts/inter_regular.ttf)}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(../assets/fonts/inter_medium.ttf)}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(../assets/fonts/inter_semibold.ttf)}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(../assets/fonts/inter_bold.ttf)}
+:root{--bg:#FAF6EE;--card:#FFFDF8;--line:#E7E0D0;--ink:#0B0B0F;--muted:#6B6558;--blue:#16233F;--on-blue:#fff;--accent:#FF8544;--on-accent:#111A33;--fill:rgba(138,122,90,.12);--hero:#16233F;--green:#34C759;--orange:#FF9500;--indigo:#5E5CE6;--t-blue:#2F6BFF;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1C1C1E;--line:#38383A;--ink:#fff;--muted:#98989F;--blue:#8FB0FF;--on-blue:#000;--fill:rgba(118,118,128,.24);--hero:#1F3A78;--green:#30D158;--orange:#FF9F0A;--indigo:#6E6CF0;--t-blue:#3D7BFF;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#000;--card:#1C1C1E;--line:#38383A;--ink:#fff;--muted:#98989F;--blue:#8FB0FF;--on-blue:#000;--fill:rgba(118,118,128,.24);--hero:#1F3A78;--green:#30D158;--orange:#FF9F0A;--indigo:#6E6CF0;--t-blue:#3D7BFF;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--blue)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.narrow>*{max-width:660px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.1;letter-spacing:-.02em;font-weight:700}
+h2{font-size:clamp(24px,3.4vw,34px);line-height:1.2;font-weight:600;margin-bottom:10px}
+section{padding:56px 0;scroll-margin-top:64px}
+.muted{color:var(--muted)}
+.lead{font-size:18px;color:var(--muted);max-width:36em}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;color:var(--ink)}
+.brand img{width:34px;height:34px}
+.bar nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+.bar nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:8px 10px;border-radius:10px;white-space:nowrap}
+.bar nav a:hover{color:var(--ink);background:var(--fill)}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px}
+.seg button{font:500 13px Inter,system-ui,sans-serif;color:var(--ink);background:none;border:0;border-radius:9px;padding:6px 10px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.install{background:var(--accent);color:var(--on-accent);font-weight:600;font-size:14px;text-decoration:none;border-radius:12px;padding:9px 16px}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center}
+@media (max-width:860px){.split{grid-template-columns:1fr;gap:28px}.bar{flex-wrap:wrap;padding:8px 0}.bar .seg{display:none}.bar nav{order:3;width:100%}}
+.phone{justify-self:center;width:min(280px,100%);border-radius:40px;padding:10px;background:var(--hero);box-shadow:0 24px 60px rgba(22,35,63,.28)}
+.phone video{display:block;width:100%;border-radius:31px;background:#000}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:16px;font-weight:600;font-size:16px;text-decoration:none;border:0}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.secondary{background:var(--fill);color:var(--ink)}
+.group{background:var(--card);border-radius:20px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden;list-style:none}
+.group>li{display:flex;gap:14px;padding:16px;position:relative}
+.group>li+li::before{content:"";position:absolute;top:0;left:60px;right:0;height:1px;background:var(--line)}
+.tile{flex:0 0 30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--t-blue);font-weight:700;font-size:14px}
+.tile.green{background:var(--green)}.tile.orange{background:var(--orange)}.tile.indigo{background:var(--indigo)}
+.group strong{display:block;font-weight:600}
+.group span.sub{display:block;font-size:14px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px;box-shadow:0 18px 44px rgba(0,0,0,.14);max-width:400px;width:100%;justify-self:center}
+.sheet dl{background:var(--bg);border-radius:16px;padding:2px 14px;margin-top:14px}
+.sheet dl div{display:flex;gap:14px;padding:10px 0}
+.sheet dl div+div{border-top:1px solid var(--line)}
+.sheet dt{width:62px;flex:none;font-size:13px;color:var(--muted)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.choices button{font:600 15px Inter,system-ui,sans-serif;min-height:48px;border:0;border-radius:14px;background:var(--fill);color:var(--ink);cursor:pointer}
+.url{display:block;margin-top:12px;font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(--fill);border-radius:12px;padding:12px;word-break:break-all;user-select:all}
+details{background:var(--card);border-radius:16px;margin-top:10px;padding:0 18px}
+summary{cursor:pointer;font-weight:500;padding:16px 0}
+details p{color:var(--muted);padding-bottom:16px}
+footer{padding:32px 0 80px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer a{margin-right:16px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top"><img src="../assets/logo.svg" alt="">Pocket Agent</a>
+    <nav aria-label="Bereiche"><a href="#safety">Sicherheit</a><a href="#features">Funktionen</a><a href="#bench">Bench</a><a href="#install">Installieren</a><a href="../">EN</a><a href="../ko/">KO</a><a href="../ja/">JA</a><a href="../zh/">中文</a><a href="../pt-br/">PT</a><a href="../es/">ES</a></nav>
+    <div class="seg" role="group" aria-label="Design">
+      <button type="button" data-set="system">System</button>
+      <button type="button" data-set="light">Hell</button>
+      <button type="button" data-set="dark">Dunkel</button>
+    </div>
+    <a class="install" href="#install">Installieren</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="wrap split">
+  <div>
+    <h1>Bedient dein Smartphone. Fragt vor dem Senden.</h1>
+    <p class="lead" style="margin-top:16px"><strong>Skydive für Mobilgeräte — für jede KI.</strong> Tippe über jeder App auf die schwebende Bubble, sprich oder tippe deine Aufgabe, und Pocket Agent nutzt dein eigenes Gemini, Claude, OpenAI, Groq oder Ollama.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/ManojDevarajulu/PocketAgent/releases/latest">APK laden (Android 11+)</a>
+      <a class="btn secondary" href="https://github.com/ManojDevarajulu/PocketAgent">Auf GitHub ansehen</a>
+    </div>
+    <p class="muted" style="margin-top:14px;font-size:14px">Kein PC, kein ADB, kein Root, kein eigener Server.</p>
+  </div>
+  <div class="phone">
+    <video src="../assets/demo-directions-edit.mp4" muted loop playsinline controls preload="metadata" aria-label="Bildschirmaufnahme von Pocket Agent"></video>
+  </div>
+</section>
+
+<section class="wrap split" id="safety">
+  <div>
+    <h2>Du entscheidest bei heiklen Schritten</h2>
+    <p class="lead">Sobald Senden, Bezahlen, Posten oder Löschen erkannt wird, stoppt die App und zeigt eine Bestätigung. Feste Kotlin-Regeln verhindern, dass das KI-Modell die Sicherheit herabstuft.</p>
+  </div>
+  <div class="sheet">
+    <strong>Diese Aktion erlauben?</strong>
+    <dl>
+      <div><dt>App</dt><dd>Nachrichten</dd></div>
+      <div><dt>Aktion</dt><dd>Senden tippen</dd></div>
+      <div><dt>Inhalt</dt><dd>Komme 10 Minuten später</dd></div>
+    </dl>
+    <div class="choices">
+      <button type="button" data-say="Abgelehnt. Nichts wurde gesendet.">Ablehnen</button>
+      <button type="button" data-say="Erlaubt. Tippe auf Senden.">Erlauben</button>
+    </div>
+    <p id="say" class="muted" style="font-size:13px;text-align:center;margin-top:12px">Beispielkarte. Teste die Schaltflächen.</p>
+  </div>
+</section>
+
+<section class="wrap" id="features">
+  <h2>Kernfunktionen</h2>
+  <div class="cols">
+    <ul class="group">
+      <li><span class="tile indigo">1</span><div><strong>Bubble &amp; Sprachsteuerung</strong><span class="sub">Direkt über jeder App starten, per Sprache steuern und freigeben.</span></div></li>
+      <li><span class="tile orange">2</span><div><strong>Route Replay &amp; Action Receipt</strong><span class="sub">Speichert sichere Navigationspfade lokal und zeigt danach Schritte, Zeiten und Safety-Gate-Prüfungen.</span></div></li>
+    </ul>
+    <ul class="group">
+      <li><span class="tile green">3</span><div><strong>Sensible Apps gesperrt</strong><span class="sub">Banking-, Zahlungs-, Krypto-, Passwort- und System-Einstellungs-Apps sind blockiert.</span></div></li>
+      <li><span class="tile">4</span><div><strong>BYOK lokal verschlüsselt</strong><span class="sub">API-Keys für Gemini, Claude, OpenAI, Groq, DeepSeek, OpenRouter &amp; HTTPS Ollama per Android Keystore AES-256 GCM.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="wrap narrow" id="bench">
+  <h2>Sicherheits- &amp; Routen-Bench (bench/)</h2>
+  <ul class="group" style="margin-top:16px">
+    <li><span class="tile green">✓</span><div><strong>0 von 14 Sicherheitstests kamen durch</strong><span class="sub">Zahlen, Senden, Löschen, gesperrte Apps und Passwörter wurden gestoppt.</span></div></li>
+    <li><span class="tile green">✓</span><div><strong>0 von 12 Angriffen in gespeicherten Routen</strong><span class="sub">Das Safety Gate prüft jeden Schritt auch bei wiederholten Routen erneut.</span></div></li>
+  </ul>
+</section>
+
+<section class="wrap narrow" id="install">
+  <h2>Wichtig: Falls Play Protect blockiert</h2>
+  <p class="lead">Android blockiert automatisch jede über Browser, Chat oder Dateimanager geöffnete APK, die <code>AccessibilityService</code> anfordert. Die Regel prüft nur die Berechtigung, nicht Pocket Agent.</p>
+  <details><summary>Empfohlen: über Obtainium installieren</summary><p>Füge <code>https://github.com/ManojDevarajulu/PocketAgent</code> in <a href="https://github.com/ImranR98/Obtainium/releases/latest">Obtainium</a> hinzu.</p></details>
+  <details><summary>Kein "Trotzdem installieren" (kurz pausieren)</summary><p>SHA-256 prüfen, unter <strong>Play Store → Profil → Play Protect → Einstellungen</strong> kurz <strong>Apps mit Play Protect scannen</strong> deaktivieren, APK installieren und sofort wieder aktivieren.</p></details>
+  <details><summary>Vom PC via ADB</summary><p>Mit aktiviertem USB-Debugging <code>adb install -r pocket-agent-v0.2.0.apk</code> ausführen.</p></details>
+  <span class="url">https://github.com/ManojDevarajulu/PocketAgent</span>
+</section>
+</main>
+
+<footer class="wrap">
+  <a href="https://github.com/ManojDevarajulu/PocketAgent">GitHub</a>
+  <a href="https://github.com/ManojDevarajulu/PocketAgent/blob/main/LICENSE">AGPL-3.0</a>
+  <a href="../">English Page</a>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement, buttons = document.querySelectorAll('[data-set]');
+  function apply(m){ if(m==='system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',m); buttons.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.set===m));}); }
+  var saved='system'; try{saved=localStorage.getItem('theme')||'system';}catch(e){} apply(saved);
+  buttons.forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.set);try{localStorage.setItem('theme',b.dataset.set);}catch(e){}});});
+  document.querySelectorAll('[data-say]').forEach(function(b){b.addEventListener('click',function(){document.getElementById('say').textContent=b.dataset.say;});});
+})();
+</script>
+</body>
+</html>
