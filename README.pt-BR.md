@@ -42,7 +42,7 @@ A maioria dos agentes móveis exige um PC com Python, `adb` e cabo USB.
 > [!IMPORTANT]
 > **O Play Protect pode exibir `"App bloqueado para proteger seu dispositivo"`.**  
 > O Android bloqueia automaticamente qualquer APK baixado via navegador, chat ou gerenciador de arquivos que peça permissão de `AccessibilityService`—não é um problema no Pocket Agent.  
-> **Recomendado:** Instale pelo **[Obtainium](https://github.com/ImranR98/Obtainium/releases/latest)** (`https://github.com/ManojDevarajulu/PocketAgent`) ou via `adb install -r pocket-agent-v0.2.0.apk`.  
+> **Recomendado:** Instale pelo **[Obtainium](https://github.com/ImranR98/Obtainium/releases/latest)** (`https://github.com/ManojDevarajulu/PocketAgent`) ou via `adb install -r pocket-agent-v0.3.0.apk`.  
 > **Se não houver "Instalar assim mesmo":** verifique o SHA-256 da release, vá em **Play Store → Perfil → Play Protect → Configurações**, desative temporariamente **Verificar apps com o Play Protect**, instale o APK e reative logo em seguida.
 
 ---

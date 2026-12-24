@@ -6,17 +6,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [0.3.0] - December 2026
 
 ### Added
-* Receipt after each task: steps, times, refusals and confirmations.
-* Reuse routes: repeat navigation without a model call per step (on by default, in Settings).
+* Private release APK signing (`keystore.properties` / `POCKET_AGENT_STORE_*`) and `scripts/check-release-apk.sh` guard.
+* Receipt after each task: steps, times, refusals and confirmations (`ActionReceipt`).
+* Reuse routes: repeat navigation without a model call per step (`RouteReplay`, on by default in Settings).
 * `find_in_list` and `fill_form` tools.
 * Setup hints for Gemini and Groq keys, and for HTTPS on local servers.
-* `bench/` scenarios, `llms.txt`.
+* `bench/` scenarios, `llms.txt`, multi-language READMEs & GitHub Pages (`EN`, `KO`, `JA`, `ZH-CN`, `PT-BR`, `ES`, `DE`), and unified Pages + F-Droid deployment.
 
 ### Fixed
+* Gemini OpenAI-compatible `tool_calls` handling (`parallel_tool_calls`, missing `id` fallback) and HTTP status diagnostics in `ProviderCheck` (#8, #10).
 * Documentation no longer says plain `http` works for local servers; Android blocks it.
+
+> **Upgrading from v0.2.0:** `v0.2.0` was signed with Android's debug key. Uninstall `v0.2.0` before installing `v0.3.0` and re-enter your API key.
 
 ---
 

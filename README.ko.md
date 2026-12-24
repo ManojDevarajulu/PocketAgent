@@ -42,7 +42,7 @@ PC, ADB, 루팅, 백엔드 서버 없이 스마트폰에서 바로 실행되는 
 > [!IMPORTANT]
 > **Play Protect가 `"보안을 위해 앱이 차단됨"`을 표시할 수 있습니다.**  
 > 브라우저, 메신저, 파일 관리자에서 설치한 APK가 `AccessibilityService` 권한을 요청하면 Google Play Protect가 자동으로 차단할 수 있습니다. 이는 권한에 대한 일반 검사이며 Pocket Agent 파일의 문제가 아닙니다.  
-> **권장 방법:** **[Obtainium](https://github.com/ImranR98/Obtainium/releases/latest)**(`https://github.com/ManojDevarajulu/PocketAgent`) 또는 `adb install -r pocket-agent-v0.2.0.apk`로 설치하세요.  
+> **권장 방법:** **[Obtainium](https://github.com/ImranR98/Obtainium/releases/latest)**(`https://github.com/ManojDevarajulu/PocketAgent`) 또는 `adb install -r pocket-agent-v0.3.0.apk`로 설치하세요.  
 > **"무시하고 설치" 버튼이 없는 경우:** 릴리스의 SHA-256 체크섬을 확인한 뒤, **Play 스토어 → 프로필 → Play Protect → 설정**에서 **Play Protect로 앱 검사**를 잠시 끄고 APK를 설치한 다음 즉시 다시 켜세요.
 
 ---

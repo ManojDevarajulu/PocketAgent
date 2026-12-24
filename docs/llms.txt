@@ -1,6 +1,6 @@
 # Pocket Agent
 
-> Open-source (AGPL-3.0) AI agent for Android 11+. It operates apps through the accessibility service with the user's own API key. No PC, ADB, root or Pocket Agent server. Latest release: v0.2.0.
+> Open-source (AGPL-3.0) AI agent for Android 11+. It operates apps through the accessibility service with the user's own API key. No PC, ADB, root or Pocket Agent server. Latest release: v0.3.0.
 
 It asks before actions it recognises as sending, paying, posting or deleting. No rule set catches every button. Banking, payment, password manager and system settings apps are blocked. Local model servers need an https address.
 

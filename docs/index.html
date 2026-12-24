@@ -36,7 +36,7 @@
    "name": "Pocket Agent",
    "applicationCategory": "UtilitiesApplication",
    "operatingSystem": "Android 11 or newer",
-   "softwareVersion": "0.2.0",
+   "softwareVersion": "0.3.0",
    "url": "https://manojdevarajulu.github.io/PocketAgent/",
    "downloadUrl": "https://github.com/ManojDevarajulu/PocketAgent/releases/latest",
    "license": "https://www.gnu.org/licenses/agpl-3.0.html",
@@ -95,7 +95,7 @@
      "name": "The Gemini model test fails. What now?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Version 0.2.0 has a known problem with Gemini. A fix is merged and will be in the next release. You can follow issue 8."
+      "text": "Fixed in version 0.3.0 (PR #10). If you are still on v0.2.0, uninstall it and install v0.3.0."
      }
     }
    ]
@@ -465,7 +465,8 @@ details.lang{position:relative;margin:0;padding:0;background:none;border-radius:
       <p class="muted">Android automatically blocks <em>any</em> APK opened from a browser, chat app, or file manager when it requests the Accessibility service. It checks the permission alone—not Pocket Agent.</p>
       <details><summary>Recommended: install via Obtainium or More details</summary><p>Use Obtainium (worked on our Android 16 test), or tap <strong>More details → Install anyway</strong> if shown.</p></details>
       <details><summary>No "Install anyway" option (temporary Play Protect toggle)</summary><p>Verify the SHA-256 checksum below, open <strong>Play Store → Profile → Play Protect → Settings</strong>, briefly turn off <strong>Scan apps with Play Protect</strong>, install the APK, and turn scanning right back on.</p></details>
-      <details><summary>From a computer (ADB)</summary><p>With USB debugging enabled, run <code>adb install -r pocket-agent-v0.2.0.apk</code>.</p></details>
+      <details><summary>From a computer (ADB)</summary><p>With USB debugging enabled, run <code>adb install -r pocket-agent-v0.3.0.apk</code>.</p></details>
+      <details><summary>Direct APK SHA-256 (v0.3.0, 1.5 MB)</summary><p><code>70859e8483ddb046ca1499c32d029e9d9ed6eb0d366d916f40ee8b2bebcf7616</code></p></details>
       <details><summary>You see a different message</summary><p>Rules change by country and over time. <a href="https://github.com/ManojDevarajulu/PocketAgent/issues">Open an issue</a> with the exact wording and your Android version.</p></details>
     </div>
   </div>
@@ -493,7 +494,7 @@ details.lang{position:relative;margin:0;padding:0;background:none;border-radius:
   <details><summary>Can it use my banking app?</summary><p>No. Banking and payment apps are on a block list.</p></details>
   <details><summary>Does it work with a model on my own computer?</summary><p>Yes, if the server has an <code>https://</code> address. Android blocks plain <code>http</code> in this app.</p></details>
   <details><summary>Is this like Skydive for Android?</summary><p>Yes—for any AI, with zero vendor lock-in. OpenAI's Skydive is tied to ChatGPT on desktop; Pocket Agent floats a screen-watching voice and tap bubble over any Android app using your own official Gemini, Claude, OpenAI, Groq, DeepSeek, or Ollama keys.</p></details>
-  <details><summary>The Gemini model test fails. What now?</summary><p>Version 0.2.0 has a known problem with Gemini. A fix is merged and will be in the next release. You can follow <a href="https://github.com/ManojDevarajulu/PocketAgent/issues/8">issue 8</a>.</p></details>
+  <details><summary>The Gemini model test fails. What now?</summary><p>Fixed in version 0.3.0 (<a href="https://github.com/ManojDevarajulu/PocketAgent/issues/8">issue 8</a>). Uninstall v0.2.0 and install v0.3.0.</p></details>
   </div>
   </div>
 </section>
