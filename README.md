@@ -18,6 +18,7 @@ An on-device Mobile AI agent for Android via Floating Bubble — No PC, No ADB, 
 <br/>
 
 <p>
+  <a href="https://manojdevarajulu.github.io/PocketAgent/">Website</a> •
   <a href="#key-differentiators">Key Features</a> •
   <a href="#how-it-works">How It Works</a> •
   <a href="#supported-providers-byok">Providers</a> •
