@@ -16,7 +16,7 @@ Compared on 2026-12-24 by reading the source of [joungminsung/OpenPhoneUse](http
 | Routines | Recorder that drafts a playbook | Scheduled by time or place |
 | Evals | `bench/`: simulated screens, scripted model, safety attacks | Much larger: on-device instrumentation and published model runs (on emulators) |
 | Memory, connectors, MCP client, attachments, languages | None (Computer Link is an MCP server only) | All present |
-| Licence | MIT | MIT |
+| Licence | AGPL-3.0 | MIT |
 
 ## Where Pocket Agent is ahead
 

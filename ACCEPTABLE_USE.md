@@ -1,7 +1,7 @@
 # Safety & Ethical Guidelines
 
 **Project:** Pocket Agent  
-**License:** MIT License
+**License:** GNU Affero General Public License v3.0 (AGPL-3.0)
 
 Pocket Agent is an autonomous assistive on-device AI agent designed to empower individuals by operating their own Android devices through voice and accessibility automation. Because the software interacts with system accessibility and notification APIs, these guidelines outline our community expectations, intended use cases, and design safeguards.
 
@@ -18,7 +18,7 @@ Pocket Agent is built for:
 
 ## 2. Responsible Development & Prohibited Uses
 
-Pocket Agent is distributed under the MIT License in the spirit of open-source collaboration. Contributors and downstream developers are expected to uphold ethical standards:
+Pocket Agent is distributed under the GNU AGPL-3.0 in the spirit of open-source collaboration. Contributors and downstream developers are expected to uphold ethical standards:
 
 ### A. Respect User Consent & Privacy (No Spyware)
 * Do not install or operate Pocket Agent without the device owner's explicit knowledge and ongoing consent.
@@ -48,7 +48,7 @@ Downstream maintainers and contributors are strongly encouraged to retain these 
 
 ## 4. Disclaimer of Liability
 
-Pocket Agent is provided "as is", without warranty of any kind, express or implied, as detailed in the [MIT License](LICENSE). The authors and contributors:
+Pocket Agent is provided "as is", without warranty of any kind, express or implied, as detailed in the [AGPL-3.0 License](LICENSE). The authors and contributors:
 1. Disclaim all liability for any damages, unauthorized actions, or legal violations resulting from third-party modifications, unauthorized repackaging, or misuse of this software.
 2. Strongly condemn any malicious repurposing of mobile accessibility technologies.
 

@@ -11,7 +11,7 @@ An on-device Mobile AI agent for Android via Floating Bubble — No PC, No ADB, 
 
 <a href="https://github.com/ManojDevarajulu/PocketAgent/stargazers"><img src="https://img.shields.io/github/stars/ManojDevarajulu/PocketAgent?style=flat&logo=github&label=Star&color=1f6feb" alt="stars" /></a>
 <a href="https://github.com/ManojDevarajulu/PocketAgent/releases/latest"><img src="https://img.shields.io/github/v/release/ManojDevarajulu/PocketAgent?label=version&color=FF8544" alt="version" /></a>
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="license" /></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-lightgrey" alt="license" /></a>
 <a href="ACCEPTABLE_USE.md"><img src="https://img.shields.io/badge/safety-guidelines-success" alt="Safety Guidelines" /></a>
 
 <br/>
@@ -268,7 +268,7 @@ Contributions are welcome! You can contribute code, documentation, or **App Play
 
 ## License
 
-Licensed under the **[MIT License](LICENSE)**.  
+Licensed under the **[GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE)**.  
 Please review our community **[Safety & Ethical Guidelines](ACCEPTABLE_USE.md)**.
 
 Copyright (c) 2026 Manoj Devarajulu and Pocket Agent contributors.
