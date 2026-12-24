@@ -42,7 +42,7 @@ PC、ADB、root 化、外部サーバー不要でスマートフォン単体で�
 > [!IMPORTANT]
 > **Play プロテクトで `"セキュリティ保護のためアプリがブロックされました"` と表示される場合があります。**  
 > ブラウザ、チャットアプリ、ファイルマネージャー経由で開いた APK が `AccessibilityService` を要求すると、Android により自動的にブロックされることがあります。これは権限に対する一般的なチェックであり、Pocket Agent の問題ではありません。  
-> **推奨:** **[Obtainium](https://github.com/ImranR98/Obtainium/releases/latest)**（`https://github.com/ManojDevarajulu/PocketAgent`）または `adb install -r pocket-agent-v0.2.0.apk` からインストールしてください。  
+> **推奨:** **[Obtainium](https://github.com/ImranR98/Obtainium/releases/latest)**（`https://github.com/ManojDevarajulu/PocketAgent`）または `adb install -r pocket-agent-v0.3.0.apk` からインストールしてください。  
 > **「インストールを続行」が出ない場合:** リリースの SHA-256 チェックサムを確認したうえで、**Play ストア → プロフィール → Play プロテクト → 設定** から **Play プロテクトによるアプリのスキャン** を一時的にオフにし、APK をインストール後すぐにオンに戻してください。
 
 ---

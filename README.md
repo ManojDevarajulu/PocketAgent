@@ -121,7 +121,7 @@ Direct hardened `OkHttp` calls straight from your phone (no telemetry, no proxy)
 > [!IMPORTANT]
 > **Play Protect may show `"App blocked to protect your device"` on sideloaded APKs.**  
 > Android automatically flags *any* APK downloaded via a browser, chat app, or file manager when it requests `AccessibilityService`—this is a permission check, not a finding about Pocket Agent.  
-> **Recommended:** Install via **[Obtainium](https://github.com/ImranR98/Obtainium/releases/latest)** (`https://github.com/ManojDevarajulu/PocketAgent`) or `adb install -r pocket-agent-v0.2.0.apk`.  
+> **Recommended:** Install via **[Obtainium](https://github.com/ImranR98/Obtainium/releases/latest)** (`https://github.com/ManojDevarajulu/PocketAgent`) or `adb install -r pocket-agent-v0.3.0.apk`.  
 > **If installing directly with no "Install anyway" button:** verify the release SHA-256 checksum first, then open **Play Store → Profile → Play Protect → Settings**, temporarily turn off **Scan apps with Play Protect**, install the APK, and turn Play Protect back on immediately.
 
 | Method | Steps |
@@ -129,7 +129,7 @@ Direct hardened `OkHttp` calls straight from your phone (no telemetry, no proxy)
 | **Obtainium** *(Recommended)* | Install [Obtainium](https://github.com/ImranR98/Obtainium/releases/latest) → **Add app** → paste `https://github.com/ManojDevarajulu/PocketAgent` → **Install**. |
 | **F-Droid / Neo Store / Droid-ify** | Add `https://manojdevarajulu.github.io/PocketAgent/repo` or scan the QR code on the **[Website](https://manojdevarajulu.github.io/PocketAgent/#fdroid)**. |
 | **Direct APK** | Download from **[Releases](https://github.com/ManojDevarajulu/PocketAgent/releases/latest)** (tap **More details → Install anyway** if prompted). |
-| **ADB (PC)** | `adb install -r pocket-agent-v0.2.0.apk` with USB debugging enabled. |
+| **ADB (PC)** | `adb install -r pocket-agent-v0.3.0.apk` with USB debugging enabled. |
 
 ---
 

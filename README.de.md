@@ -42,7 +42,7 @@ Die meisten mobilen KI-Agenten benötigen einen PC mit Python, `adb` und USB-Kab
 > [!IMPORTANT]
 > **Play Protect zeigt möglicherweise `"App zur Gerätesicherheit blockiert"` an.**  
 > Android blockiert standardmäßig jede über Browser, Messenger oder Dateimanager installierte APK, die `AccessibilityService` anfordert — das betrifft die Berechtigung und ist kein Problem von Pocket Agent.  
-> **Empfohlen:** Installation über **[Obtainium](https://github.com/ImranR98/Obtainium/releases/latest)** (`https://github.com/ManojDevarajulu/PocketAgent`) oder via `adb install -r pocket-agent-v0.2.0.apk`.  
+> **Empfohlen:** Installation über **[Obtainium](https://github.com/ImranR98/Obtainium/releases/latest)** (`https://github.com/ManojDevarajulu/PocketAgent`) oder via `adb install -r pocket-agent-v0.3.0.apk`.  
 > **Falls "Trotzdem installieren" fehlt:** SHA-256-Prüfsumme verifizieren, im **Play Store → Profil → Play Protect → Einstellungen** kurz **Apps mit Play Protect scannen** deaktivieren, APK installieren und sofort wieder aktivieren.
 
 ---

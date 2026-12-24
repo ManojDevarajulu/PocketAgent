@@ -42,7 +42,7 @@
 > [!IMPORTANT]
 > **Play 保护机制可能会提示 `"已拦截不安全的应用"`。**  
 > 当从浏览器、聊天软件或文件管理器直接安装请求 `AccessibilityService` 权限的 APK 时，Android 会按权限规则自动拦截，这并非 Pocket Agent 文件本身的问题。  
-> **推荐方式：** 使用 **[Obtainium](https://github.com/ImranR98/Obtainium/releases/latest)**（添加 `https://github.com/ManojDevarajulu/PocketAgent`）或通过电脑执行 `adb install -r pocket-agent-v0.2.0.apk` 安装。  
+> **推荐方式：** 使用 **[Obtainium](https://github.com/ImranR98/Obtainium/releases/latest)**（添加 `https://github.com/ManojDevarajulu/PocketAgent`）或通过电脑执行 `adb install -r pocket-agent-v0.3.0.apk` 安装。  
 > **若界面没有"仍要安装"选项：** 先核对 Release 中的 SHA-256 校验和，随后前往 **Play 商店 → 头像 → Play 保护机制 → 设置**，暂时关闭 **使用 Play 保护机制扫描应用**，安装 APK 后立即重新开启。
 
 ---
