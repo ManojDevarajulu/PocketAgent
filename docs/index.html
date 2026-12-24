@@ -437,11 +437,11 @@ h3{font-size:19px;font-weight:600;margin:0 0 8px}
       <li><i></i><div><strong>Turn on the bubble</strong><span class="sub">Microphone and notification access are optional.</span></div></li>
     </ul>
     <div>
-      <h3>If Play Protect blocks it</h3>
-      <p class="muted">You may see "App blocked to protect your device". In some countries Google shows this for apps from outside the Play Store that ask for accessibility or notification access, because scammers abuse those permissions.</p>
-      <details><summary>There is a More details option</summary><p>Open it and choose Install anyway.</p></details>
-      <details><summary>There is no such option</summary><p>Install through Obtainium. It worked in our test on an Android 16 phone where the browser download was blocked. We don't recommend turning Play Protect off.</p></details>
-      <details><summary>You have a computer</summary><p>With USB debugging on, run <code>adb install -r pocket-agent-v0.2.0.apk</code>.</p></details>
+      <h3>Important: If Play Protect blocks it</h3>
+      <p class="muted">Android automatically blocks <em>any</em> APK opened from a browser, chat app, or file manager when it requests the Accessibility service. It checks the permission alone—not Pocket Agent.</p>
+      <details><summary>Recommended: install via Obtainium or More details</summary><p>Use Obtainium (worked on our Android 16 test), or tap <strong>More details → Install anyway</strong> if shown.</p></details>
+      <details><summary>No "Install anyway" option (temporary Play Protect toggle)</summary><p>Verify the SHA-256 checksum below, open <strong>Play Store → Profile → Play Protect → Settings</strong>, briefly turn off <strong>Scan apps with Play Protect</strong>, install the APK, and turn scanning right back on.</p></details>
+      <details><summary>From a computer (ADB)</summary><p>With USB debugging enabled, run <code>adb install -r pocket-agent-v0.2.0.apk</code>.</p></details>
       <details><summary>You see a different message</summary><p>Rules change by country and over time. <a href="https://github.com/ManojDevarajulu/PocketAgent/issues">Open an issue</a> with the exact wording and your Android version.</p></details>
       <h3>Download the APK directly</h3>
       <p class="muted">pocket-agent-v0.2.0.apk, 8 MB. Its SHA-256 checksum:</p>

@@ -157,9 +157,13 @@ Pocket Agent communicates directly with provider endpoints using a hardened OkHt
 
 ## Quick Install (APK)
 
-### Recommended: install with Obtainium
+> [!IMPORTANT]
+> **Play Protect may show `"App blocked to protect your device"` on sideloaded APKs.**  
+> Android automatically flags *any* APK downloaded via a browser, chat app, or file manager when it requests `AccessibilityService`—this is a permission check, not a finding about Pocket Agent.  
+> **Recommended:** Install via **[Obtainium](https://github.com/ImranR98/Obtainium/releases/latest)** (`https://github.com/ManojDevarajulu/PocketAgent`) or via `adb install -r pocket-agent-v0.2.0.apk`.  
+> **If installing the APK directly with no "Install anyway" button:** verify the release SHA-256 checksum first, then open **Play Store → Profile → Play Protect → Settings**, temporarily turn off **Scan apps with Play Protect**, install the APK, and turn Play Protect back on immediately.
 
-Android's Play Protect may block a Pocket Agent APK that you download in a browser or receive in a chat app. You may see **"App blocked to protect your device. This app can request access to sensitive data..."**. This is not a problem with the file. Google applies it, in some countries, to any app installed from outside the Play Store that asks for the **accessibility** or **notification access** permissions, because scammers abuse them. Pocket Agent needs accessibility to read and tap the screen, so it is caught too.
+### Recommended: install with Obtainium
 
 **[Obtainium](https://github.com/ImranR98/Obtainium)** is a free, open-source app that installs and updates apps straight from their GitHub releases. Installing Pocket Agent through it worked in our test on an Android 16 phone, where downloading the APK in the browser was blocked.
 
