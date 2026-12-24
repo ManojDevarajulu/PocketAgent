@@ -500,4 +500,24 @@ class OpenAiCompatClientTest {
         testScheduler.advanceUntilIdle()
         assertTrue(job.isCompleted)
     }
+
+    @Test
+    fun geminiHostSkipsParallelToolCallsFromFirstRequest() = runTest {
+        val t = FakeTransport(listOf(reply("tool_calls")))
+        val cfg = config(baseUrl = "https://generativelanguage.googleapis.com/v1beta/openai/")
+        val r = assertIs<LlmResult.Call>(session(t, cfg).send(Turn("Task: x")))
+        assertEquals("tap", r.name)
+        assertFalse("parallel_tool_calls" in t.requests.single().body)
+    }
+
+    @Test
+    fun toolCallWithoutIdGetsSyntheticId() = runTest {
+        val body = """
+            {"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"type":"function","function":{"name":"ping","arguments":"{}"}}]}}]}
+        """.trimIndent()
+        val t = FakeTransport(listOf(HttpResponse(200, emptyMap(), body)))
+        val r = assertIs<LlmResult.Call>(session(t).send(Turn("Call ping")))
+        assertEquals("call_0", r.callId)
+        assertEquals("ping", r.name)
+    }
 }

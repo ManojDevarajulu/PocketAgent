@@ -35,8 +35,8 @@ class OpenAiCompatClient(private val config: ProviderConfig, private val caller:
         /** Tool-call ids from the last reply that the agent loop did not answer. */
         private var unanswered: List<String> = emptyList()
 
-        /** Set once a retry without `parallel_tool_calls` succeeded; it is then never sent again. */
-        private var parallelRejected = false
+        /** Set once a retry without `parallel_tool_calls` succeeded, or on hosts known to reject it (Gemini). */
+        private var parallelRejected = config.host == GEMINI_HOST
 
         /** Messages whose request got an empty reply; they go first in the next request. */
         private var pending: List<JsonObject> = emptyList()
@@ -185,7 +185,7 @@ class OpenAiCompatClient(private val config: ProviderConfig, private val caller:
             val calls = if (rawCalls == null || rawCalls is JsonNull) emptyList() else {
                 (rawCalls as? JsonArray)?.map { it as? JsonObject ?: return malformed } ?: return malformed
             }
-            if (calls.any { it.str("id") == null || (it["function"] as? JsonObject)?.str("name") == null }) {
+            if (calls.any { (it["function"] as? JsonObject)?.str("name") == null }) {
                 return malformed
             }
             val usageDelta = usageOf(reply["usage"] as? JsonObject)
@@ -204,18 +204,25 @@ class OpenAiCompatClient(private val config: ProviderConfig, private val caller:
                 return LlmResult.NoCall("")
             }
 
-            val result: LlmResult = if (calls.isEmpty()) {
+            val normalizedCalls = calls.mapIndexed { index, call ->
+                if (!call.str("id").isNullOrBlank()) call else buildJsonObject {
+                    for ((k, v) in call) put(k, v)
+                    put("id", "call_$index")
+                }
+            }
+
+            val result: LlmResult = if (normalizedCalls.isEmpty()) {
                 LlmResult.NoCall(text)
             } else {
-                val first = calls.first()
+                val first = normalizedCalls.first()
                 val function = first["function"] as JsonObject
                 LlmResult.Call(first.str("id")!!, function.str("name")!!, argumentsOf(function["arguments"]))
             }
 
             history += sent
             pending = emptyList()
-            history += assistantMessage(text, calls)
-            unanswered = calls.drop(1).map { it.str("id")!! }
+            history += assistantMessage(text, normalizedCalls)
+            unanswered = normalizedCalls.drop(1).map { it.str("id")!! }
             usageTotal += usageDelta
             return result
         }
@@ -293,6 +300,7 @@ class OpenAiCompatClient(private val config: ProviderConfig, private val caller:
 
     private companion object {
         const val OPENAI_HOST = "api.openai.com"
+        const val GEMINI_HOST = "generativelanguage.googleapis.com"
         const val IGNORED = "ignored: one action per step"
         const val OMITTED = "[earlier screen omitted]"
         const val SCREENSHOT_OMITTED = "[earlier screenshot omitted]"

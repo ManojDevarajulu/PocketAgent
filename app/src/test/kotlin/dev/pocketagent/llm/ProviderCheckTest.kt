@@ -84,6 +84,20 @@ class ProviderCheckTest {
         }
     }
 
+    @Test
+    fun otherFailureSurfacesSafeHttpStatusWithoutProviderBody() {
+        check(LlmResult.Failed(FailureKind.OTHER, "The provider returned an unexpected response (400)"))
+        assertEquals(CheckResult.Other("The test request failed (HTTP 400)."), results.single())
+
+        results.clear()
+        check(LlmResult.Failed(FailureKind.RATE_LIMIT, "The provider is rate limiting requests (429)"))
+        assertEquals(CheckResult.Other("The provider is rate limiting requests (HTTP 429)."), results.single())
+
+        results.clear()
+        check(LlmResult.Failed(FailureKind.OTHER, "The provider's reply could not be read"))
+        assertEquals(CheckResult.Other("The provider's reply could not be read."), results.single())
+    }
+
     private class NoNetwork : HttpTransport {
         override suspend fun post(url: String, headers: Map<String, String>, body: String): HttpResponse =
             error("not used")

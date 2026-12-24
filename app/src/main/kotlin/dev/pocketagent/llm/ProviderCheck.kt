@@ -40,8 +40,26 @@ object ProviderCheck {
             is LlmResult.Failed -> when (result.kind) {
                 FailureKind.AUTH -> CheckResult.BadKey
                 FailureKind.NETWORK -> CheckResult.Unreachable
-                else -> CheckResult.Other("The test request failed.")
+                FailureKind.RATE_LIMIT -> CheckResult.Other(
+                    statusOf(result.message)?.let { "The provider is rate limiting requests (HTTP $it)." }
+                        ?: "The provider is rate limiting requests.",
+                )
+                FailureKind.SERVER -> CheckResult.Other(
+                    statusOf(result.message)?.let { "The provider had a server error (HTTP $it)." }
+                        ?: "The provider had a server error.",
+                )
+                FailureKind.OTHER -> CheckResult.Other(otherMessage(result.message))
             }
         }
     }
+
+    private fun statusOf(message: String): String? =
+        STATUS_CODE.find(message)?.groupValues?.getOrNull(1)
+
+    private fun otherMessage(raw: String): String {
+        if (raw == "The provider's reply could not be read") return "The provider's reply could not be read."
+        return statusOf(raw)?.let { "The test request failed (HTTP $it)." } ?: "The test request failed."
+    }
+
+    private val STATUS_CODE = Regex("""\((\d{3})\)\s*$""")
 }
