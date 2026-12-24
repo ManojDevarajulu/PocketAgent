@@ -1,31 +1,110 @@
 name: Deploy GitHub Pages
 
+# The only workflow that publishes to Pages: the website and the F-Droid repository go out together.
 on:
   push:
     branches: [main]
     paths:
       - 'docs/**'
+      - 'fastlane/**'
+      - 'scripts/build-site.sh'
       - '.github/workflows/pages.yml'
+  # Builds the site on a pull request with a throwaway key. Nothing is deployed.
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'fastlane/**'
+      - 'scripts/build-site.sh'
+      - '.github/workflows/pages.yml'
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: 'pages'
-  cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # The github-pages environment only accepts deployments from main, and a release runs on its tag.
+  # So a release just starts this workflow again on main.
+  after-release:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Redeploy from main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+
+  check:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install fdroidserver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apksigner
+          pip install fdroidserver
+
+      - name: Build the site with a throwaway key
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          export FDROID_KEYSTORE="$RUNNER_TEMP/throwaway.p12"
+          export FDROID_KEYSTORE_PASSWORD="$(openssl rand -hex 16)"
+          keytool -genkeypair -keystore "$FDROID_KEYSTORE" -storetype PKCS12 -alias pocketagent-fdroid \
+            -keyalg RSA -keysize 4096 -validity 2 -dname "CN=CI" -storepass:env FDROID_KEYSTORE_PASSWORD
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir "$RUNNER_TEMP/apks"
+          bash scripts/build-site.sh "$RUNNER_TEMP/apks" site
+
+  deploy:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install fdroidserver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apksigner
+          pip install fdroidserver
+
+      - name: Build website and F-Droid repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FDROID_KEYSTORE_BASE64: ${{ secrets.FDROID_KEYSTORE_BASE64 }}
+          FDROID_KEYSTORE_PASSWORD: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
+        run: |
+          export FDROID_KEYSTORE="$RUNNER_TEMP/fdroid.p12"
+          printf '%s' "$FDROID_KEYSTORE_BASE64" | base64 --decode > "$FDROID_KEYSTORE"
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir "$RUNNER_TEMP/apks"
+          bash scripts/build-site.sh "$RUNNER_TEMP/apks" site
+          rm -f "$FDROID_KEYSTORE"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -33,7 +112,8 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: 'docs'
+          path: site
+          include-hidden-files: true
 
       - name: Deploy to GitHub Pages
         id: deployment
