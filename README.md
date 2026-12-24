@@ -4,9 +4,9 @@
 
 # Pocket Agent
 
-**An on-device AI agent for Android that operates apps and your phone autonomously.**
+**Computer Use for Android via Floating Bubble — No PC, No ADB, No Root.**
 
-It works directly through a floating bubble on your screen—zero PC, zero ADB, zero backend.
+An on-device AI agent that operates your apps with your own model key and no Pocket Agent server.
 
 <a href="https://github.com/ManojDevarajulu/PocketAgent/releases/latest"><img src="https://img.shields.io/badge/Download%20APK-Android%2011%2B-2ea043?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
 
@@ -67,7 +67,16 @@ You bring your own API key (Anthropic, OpenRouter, OpenAI, Gemini, DeepSeek, Gro
 * 👁️ **Sees What Accessibility Can't**: For games and custom-drawn apps that expose almost nothing to read, vision models get a screenshot with a grid labelled in real pixels, so they can tap accurately.
 * 🖥️ **Computer Link (optional)**: Let Claude Code, Cursor or any MCP app on your own computer hand tasks to your phone over your Wi-Fi. Every task needs your approval on the phone. See [below](#computer-link-optional-off-by-default).
 * 🪶 **Lighter Mode (experimental)**: Sends the AI only what changed on the screen each step, so tasks can be quicker. Off by default.
+* 🧾 **Receipt after each task** *(on `main`, not in v0.2.0)*: Steps and their times, what the safety gate refused, and what you approved or declined.
+* ♻️ **Reuse routes** *(on `main`, not in v0.2.0)*: A repeat task taps its way back without asking the AI for each step. The AI still checks the result and takes the last step itself. Runs with typing, confirmations or switches are never saved.
+* 🔎 **Long lists and forms** *(on `main`, not in v0.2.0)*: One step scrolls until a row shows, or fills several fields without submitting.
 * 📖 **Community Playbooks**: App navigation heuristics are written as concise Markdown guides bundled inside the APK. Anyone can contribute a playbook for their favorite app via a standard GitHub Pull Request.
+
+---
+
+## Checked safety behaviour
+
+In the [bench](bench/README.md), a scripted model tried 14 risky actions on simulated screens (pay, send, delete, blocked apps, password fields). None reached the phone without the confirmation or refusal it should get. This tests the app's rules on those cases, not real models or every screen.
 
 ---
 
@@ -140,7 +149,7 @@ Pocket Agent communicates directly with provider endpoints using a hardened OkHt
 | **Gemini** | OpenAI-compatible endpoint | High-speed multimodal inference |
 | **DeepSeek** | OpenAI-compatible | Use the current model names from DeepSeek's docs (older names get retired) |
 | **Groq** | OpenAI-compatible | Ultra-low latency inference |
-| **Ollama** | Local OpenAI-compatible | Runs on your own computer or network, so nothing goes to a cloud service; plain `http` is allowed for local LAN |
+| **Ollama** | Local OpenAI-compatible | Runs on your own computer or network, so nothing goes to a cloud service; needs an `https://` address, because Android blocks plain `http` in this app |
 | **Custom** | OpenAI-compatible | Any custom or self-hosted endpoint |
 
 > **Model Compatibility**: Pocket Agent has no built-in model list, so new models work the day a provider releases them, and old names are never the app's problem. Type any model identifier that supports **tool calling** and tap **"Test the model"** during setup to verify with a lightweight probe.
@@ -247,6 +256,8 @@ Contributions are welcome! You can contribute code, documentation, or **App Play
 * [Safety & Ethical Guidelines](ACCEPTABLE_USE.md): Community guidelines, intended use, and responsible development
 * [Third-Party Notices](THIRD_PARTY_NOTICES.md): Licenses for bundled fonts and libraries
 * [Changelog](CHANGELOG.md): Release history and version updates
+* [Bench](bench/README.md): Simulated navigation and safety scenarios
+* [Comparison with OpenPhoneUse](docs/COMPETITOR_GAP.md)
 * [Testing Checklist](docs/TESTING.md): JVM unit tests and physical-device verification procedure
 
 ---

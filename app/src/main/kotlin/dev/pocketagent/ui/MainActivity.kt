@@ -305,6 +305,11 @@ class MainActivity : ThemedActivity() {
             },
             shortScreensOn = settings.shortScreens,
             onShortScreens = { settings.shortScreens = it },
+            reuseRoutesOn = settings.reuseRoutes,
+            onReuseRoutes = {
+                settings.reuseRoutes = it
+                if (!it) SetupStores.routes(this).clear()
+            },
             onProvider = { openSetup() },
             onAccessibility = { openAccessibility() },
             onMic = { requestMic() },

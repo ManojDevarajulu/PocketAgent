@@ -27,6 +27,11 @@ class SetupSettings(private val store: KeyValueStore) {
         get() = store.getBoolean(SHORT_SCREENS, false)
         set(value) = store.putBoolean(SHORT_SCREENS, value)
 
+    /** Replay the navigation of a task that worked before. On unless the user turns it off. */
+    var reuseRoutes: Boolean
+        get() = store.getBoolean(REUSE_ROUTES, true)
+        set(value) = store.putBoolean(REUSE_ROUTES, value)
+
     /** Lets the user's own computer send tasks to this phone over the local network. Off until the user turns it on. */
     var computerLink: Boolean
         get() = store.getBoolean(COMPUTER_LINK, false)
@@ -54,6 +59,7 @@ class SetupSettings(private val store: KeyValueStore) {
         const val BUBBLE = "settings.bubble"
         const val TALK_BACK = "settings.talkBack"
         const val SHORT_SCREENS = "settings.shortScreens"
+        const val REUSE_ROUTES = "settings.reuseRoutes"
         const val COMPUTER_LINK = "settings.computerLink"
         const val LINK_TOKEN = "settings.linkToken"
         const val THEME = "settings.theme"

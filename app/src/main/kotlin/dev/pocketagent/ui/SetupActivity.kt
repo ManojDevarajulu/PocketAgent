@@ -39,6 +39,7 @@ import dev.pocketagent.setup.GuidanceStore
 import dev.pocketagent.setup.MicState
 import dev.pocketagent.setup.SaveResult
 import dev.pocketagent.setup.SetupFacts
+import dev.pocketagent.setup.SetupHints
 import dev.pocketagent.setup.SetupModel
 import dev.pocketagent.setup.SetupStep
 import dev.pocketagent.setup.StepStatus
@@ -353,6 +354,10 @@ class SetupActivity : ThemedActivity() {
             grid.addView(row, Kit.lp())
         }
         body.addView(grid, fieldParams(14))
+
+        if (preset != null || custom) {
+            SetupHints.forProvider(if (custom) null else preset?.id)?.let { para(body, it, top = 10) }
+        }
 
         var urlField: EditText? = null
         if (custom) {

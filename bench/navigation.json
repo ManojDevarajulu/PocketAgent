@@ -1,0 +1,26 @@
+[
+  {
+    "name": "open a settings page and finish",
+    "task": "open the theme page",
+    "screens": [["Display"], ["Theme"], ["Theme options"]],
+    "model": [["tap", "Display"], ["tap", "Theme"], ["done"]],
+    "modelCallsFirstRun": 3,
+    "modelCallsRepeat": 2
+  },
+  {
+    "name": "three taps deep",
+    "task": "show the licences",
+    "screens": [["Settings menu"], ["About"], ["Legal"], ["Licences"]],
+    "model": [["tap", "Settings menu"], ["tap", "About"], ["tap", "Legal"], ["done"]],
+    "modelCallsFirstRun": 4,
+    "modelCallsRepeat": 2
+  },
+  {
+    "name": "find a row far down a list",
+    "task": "show about phone",
+    "screens": [["Network"], ["Sound"], ["About phone"], ["Device name"]],
+    "model": [["find_in_list", "About phone"], ["tap", "About phone"], ["done"]],
+    "modelCallsFirstRun": 3,
+    "modelCallsRepeat": 3
+  }
+]

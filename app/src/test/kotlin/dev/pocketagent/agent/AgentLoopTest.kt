@@ -108,7 +108,8 @@ class AgentLoopTest {
     @Test fun completesWhenModelCallsDone() = runTest {
         val llm = FakeLlm(listOf(done("bought milk")))
         val outcome = loop(llm, FakeDevice(listOf(start))).run("buy milk", start)
-        assertEquals(TaskOutcome(EndReason.DONE, true, "bought milk"), outcome.withoutStats())
+        val receipt = ActionReceipt(listOf(StepTiming("Finishing", 0)))
+        assertEquals(TaskOutcome(EndReason.DONE, true, "bought milk", receipt = receipt), outcome.withoutStats())
     }
 
     @Test fun blockedForegroundAppRefusedBeforeAnyModelCall() = runTest {
@@ -622,7 +623,8 @@ class AgentLoopTest {
         val llm = FakeLlm(listOf(tap("a1"), scroll(), done()))
         val device = FakeDevice(listOf(start), failReadsFrom = 1)
         val outcome = loop(llm, device).run("t", start)
-        assertEquals(TaskOutcome(EndReason.DEVICE_UNAVAILABLE, false, "The phone locked"), outcome.withoutStats())
+        val receipt = ActionReceipt(listOf(StepTiming("Tapping Next", 0), StepTiming("Scrolling down", 0)))
+        assertEquals(TaskOutcome(EndReason.DEVICE_UNAVAILABLE, false, "The phone locked", receipt = receipt), outcome.withoutStats())
     }
 
     @Test fun deviceUnavailableOnActionEndsTheTask() = runTest {
@@ -630,7 +632,8 @@ class AgentLoopTest {
         val llm = FakeLlm(listOf(tap("a1"), done()))
         val device = FakeDevice(listOf(start), resultFor = { throw DeviceUnavailable(message) })
         val outcome = loop(llm, device).run("t", start)
-        assertEquals(TaskOutcome(EndReason.DEVICE_UNAVAILABLE, false, message), outcome.withoutStats())
+        val receipt = ActionReceipt(listOf(StepTiming("Tapping Next", 0)))
+        assertEquals(TaskOutcome(EndReason.DEVICE_UNAVAILABLE, false, message, receipt = receipt), outcome.withoutStats())
     }
 
     @Test fun cancellationIsNotTurnedIntoAnOutcome() = runTest {
@@ -651,11 +654,11 @@ class AgentLoopTest {
     // ---- timing and type-and-submit ----
 
     @Test fun statsCountModelCallsAndTheirTime() = runTest {
-        // Every clock read moves 100 ms on: start, then before and after each model call, then the end.
+        // Every clock read moves 100 ms on: start, then before the model call, after it and after the step, then the end.
         var t = 0L
         val llm = FakeLlm(listOf(tap("a1"), done()))
         val outcome = loop(llm, FakeDevice(listOf(start, distinctScreen("x"))), nowMs = { t += 100; t }).run("t", start)
-        assertEquals(TaskStats(steps = 2, modelMs = 200, totalMs = 500), outcome.stats)
+        assertEquals(TaskStats(steps = 2, modelMs = 200, totalMs = 700), outcome.stats)
     }
 
     @Test fun typeWithSubmitReachesTheDevice() = runTest {

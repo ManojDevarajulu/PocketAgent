@@ -152,12 +152,12 @@ class ToolParserTest {
     @Test
     fun definitionNamesMatchSpec() {
         val names = Tools.definitions.map { it.name }
-        assertEquals(20, names.size)
+        assertEquals(22, names.size)
         assertEquals(
             setOf(
                 "tap", "type", "scroll", "back", "home", "open_app", "screenshot", "wait", "ask_user", "done",
                 "directions", "dial", "text_message", "web_search", "read_notifications", "reply_notification",
-                "set_alarm", "set_timer", "open_url", "add_calendar_event",
+                "set_alarm", "set_timer", "open_url", "add_calendar_event", "find_in_list", "fill_form",
             ),
             names.toSet(),
         )

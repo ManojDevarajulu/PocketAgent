@@ -62,6 +62,12 @@ Completions with a configurable base URL, key and model). That covers OpenRouter
 compatible endpoint, DeepSeek, Groq and local servers such as Ollama. Each client keeps its own history in
 its provider's format. Any model must support tool calling; setup verifies this with a test request.
 
+### Routes, receipts, lists and forms
+
+`Routes.kt` records and matches saved navigation, `setup/RouteStore.kt` stores it, `ActionReceipt.kt` holds what the
+receipt card shows, and `ListSearch.kt` decides where `find_in_list` scrolls. The loop performs every one of these
+actions itself, after the same gate checks as a model's action.
+
 ## Accessibility tree serializer
 
 `ScreenSerializer` turns the raw accessibility tree into compact text for the model.
