@@ -121,7 +121,9 @@ class AgentRunnerTest {
         r.runner.start("t", payScreen)
         runCurrent()
         val finished = assertIs<AgentState.Finished>(r.runner.state.value)
-        assertEquals(TaskOutcome(EndReason.DONE, true, "all done"), finished.outcome.copy(stats = TaskStats()))
+        assertEquals(listOf("Finishing"), finished.outcome.receipt.steps.map { it.label })
+        val receipt = finished.outcome.receipt
+        assertEquals(TaskOutcome(EndReason.DONE, true, "all done", receipt = receipt), finished.outcome.copy(stats = TaskStats()))
     }
 
     @Test fun waitingStateDuringConfirmation() = runTest {

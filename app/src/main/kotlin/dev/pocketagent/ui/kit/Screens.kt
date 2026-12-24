@@ -61,6 +61,8 @@ data class SettingsState(
     val onResetLink: () -> Unit = {},
     val shortScreensOn: Boolean = false,
     val onShortScreens: (Boolean) -> Unit = {},
+    val reuseRoutesOn: Boolean = true,
+    val onReuseRoutes: (Boolean) -> Unit = {},
     val onProvider: () -> Unit = {},
     val onAccessibility: () -> Unit = {},
     val onMic: () -> Unit = {},
@@ -638,6 +640,13 @@ object Screens {
             Kit.row(c, "Lighter mode", trailing = Kit.toggle(c, state.shortScreensOn, state.onShortScreens)),
         ), 16), Kit.lp())
         p.addView(Kit.footnote(c, "Sends the AI less on each step, so tasks can be quicker. If a task gets confused, turn this off."))
+        p.addView(gap(c, 26))
+
+        p.addView(Kit.section(c, "Repeat tasks"))
+        p.addView(Kit.group(c, listOf(
+            Kit.row(c, "Reuse routes", trailing = Kit.toggle(c, state.reuseRoutesOn, state.onReuseRoutes)),
+        ), 16), Kit.lp())
+        p.addView(Kit.footnote(c, "Remembers the buttons on the way for a task that worked, so next time it gets there without asking the AI. Turning this off forgets them."))
         p.addView(gap(c, 26))
 
         p.addView(Kit.section(c, "Appearance"))

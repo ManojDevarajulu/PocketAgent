@@ -125,6 +125,19 @@ for that task.
 - **Turning it off.** Switch Pocket Agent off in Settings > Notification access. Tools and the tile stop
   working at once, even mid-task.
 
+## Saved routes
+
+- After a task that worked, the app keeps the navigation it took (app package, button labels, scrolls) in its private
+  preferences, newest 30, so a repeat can skip model calls. The task text is kept only as a SHA-256 hash, which can
+  still be checked against a guess. Button labels are readable and may include a contact's name.
+- Not saved: runs with typing, a confirmation, a question to you, notifications, shortcuts, a switch or checkbox, or
+  labels holding `@`, five or more digits, or over 40 characters.
+- Each replayed step goes through the gate again. A step that does not match the screen, or would need confirmation,
+  ends the replay and the model takes over. The last tap of a route is never stored.
+- Switches are recognised by their accessibility role only. A toggle drawn as a plain button, tapped in the middle of
+  a route, could be flipped again by a replay.
+- **Settings > Reuse routes** turns this off and deletes the saved routes.
+
 ## API key storage
 
 - The key is encrypted with **AES-256-GCM** using a non-exportable key in the **Android Keystore**. There is no
@@ -143,6 +156,9 @@ for that task.
 - Error messages never contain the key or screen text.
 - A custom base URL shows a warning naming the real host that will receive screen text, and asks again if
   the host changes.
+
+Android's own cleartext policy also applies, and this app does not override it, so a plain `http` address is
+rejected on the phone even where validation accepts it.
 
 ## Privacy
 

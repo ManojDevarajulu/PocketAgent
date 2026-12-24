@@ -29,6 +29,7 @@ import dev.pocketagent.agent.AgentUi
 import dev.pocketagent.agent.BubbleCommand
 import dev.pocketagent.agent.BubbleLogic
 import dev.pocketagent.agent.ConfirmRequest
+import dev.pocketagent.agent.ReceiptText
 import dev.pocketagent.agent.SummaryText
 import dev.pocketagent.agent.VoiceUi
 import dev.pocketagent.device.DeviceAction
@@ -186,6 +187,7 @@ class AgentSession(
                 notifications = AndroidNotifications,
                 notificationFilter = NotificationFilter(blocked, ownPackage),
                 shortenScreens = settings.shortScreens,
+                routes = SetupStores.routes(service).takeIf { settings.reuseRoutes },
             )
         },
         guardedUi,
@@ -410,7 +412,7 @@ class AgentSession(
                     voiceUi?.end(state.outcome)
                     activeUi = overlayUi
                 }
-                endTask(SummaryText.title(state), SummaryText.body(state.outcome))
+                endTask(SummaryText.title(state), SummaryText.body(state.outcome), ReceiptText.lines(state.outcome.receipt))
             }
             AgentState.Stopped -> {
                 setupTaskRunning = false
@@ -430,12 +432,12 @@ class AgentSession(
     }
 
     /** Runs once per ending; skipped when a newer task already started before this state was collected. */
-    private fun endTask(title: String, body: String) {
+    private fun endTask(title: String, body: String, receipt: List<String> = emptyList()) {
         if (taskIsLive()) return
         overlayUi.closeAll()
         TaskInputActivity.closeAnswerScreen()
         device.dropHandles()
-        summaryCard.show(title, withSpeechNote(body))
+        summaryCard.show(title, withSpeechNote(body), receipt)
     }
 
     /** Adds the unavailable-speech note to [body] the first time a voice task had to run silently. */

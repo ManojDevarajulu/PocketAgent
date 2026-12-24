@@ -1,6 +1,7 @@
 package dev.pocketagent.agent
 
 import dev.pocketagent.device.Direction
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -14,6 +15,8 @@ import kotlinx.serialization.json.putJsonObject
 sealed interface ToolCall {
     data class Tap(val nodeId: String?, val x: Int?, val y: Int?, val irreversible: Boolean) : ToolCall
     data class TypeText(val nodeId: String, val text: String, val submit: Boolean = false) : ToolCall
+    data class FindInList(val text: String) : ToolCall
+    data class FillForm(val fields: List<FormField>) : ToolCall
     data class Scroll(val direction: Direction, val nodeId: String?) : ToolCall
     data object Back : ToolCall
     data object Home : ToolCall
@@ -34,6 +37,9 @@ sealed interface ToolCall {
     data class Done(val summary: String, val success: Boolean) : ToolCall
 }
 
+/** One field of fill_form. */
+data class FormField(val nodeId: String, val text: String)
+
 data class ToolDefinition(val name: String, val description: String, val inputSchema: JsonObject)
 
 /**
@@ -42,7 +48,7 @@ data class ToolDefinition(val name: String, val description: String, val inputSc
  * type, length and range, and any field that is not in the schema is rejected.
  */
 object Tools {
-    private enum class Kind { STRING, INTEGER, BOOLEAN, CHOICE }
+    private enum class Kind { STRING, INTEGER, BOOLEAN, CHOICE, FORM }
 
     private class Field(
         val name: String,
@@ -57,6 +63,7 @@ object Tools {
     private class Spec(val name: String, val description: String, val fields: List<Field>, val build: (Map<String, Any>) -> ToolCall)
 
     private const val MAX_COORDINATE = 100_000
+    private const val MAX_FIELDS = 8
 
     /** Digits with the usual separators, and at least three digits. Anything else is not a phone number. */
     private val PHONE_NUMBER = Regex("""\+?[0-9 ()*#.\-]{3,30}""")
@@ -132,6 +139,16 @@ object Tools {
                 ),
             ),
         ) { a -> ToolCall.TypeText(a["node_id"] as String, a["text"] as String, a["submit"] as Boolean? ?: false) },
+        Spec(
+            "find_in_list",
+            "Scroll a long list, such as Settings, until a row with this text shows, in one step. It does not tap the row.",
+            listOf(Field("text", Kind.STRING, "Words from the row's label.", min = 1, max = 60)),
+        ) { a -> ToolCall.FindInList(a["text"] as String) },
+        Spec(
+            "fill_form",
+            "Replace the text of several editable fields on the current screen in one step. It never submits.",
+            listOf(Field("fields", Kind.FORM, "1 to $MAX_FIELDS fields, each with a different node_id.")),
+        ) { a -> ToolCall.FillForm((a["fields"] as List<*>).filterIsInstance<FormField>()) },
         Spec(
             "scroll",
             "Scroll the screen, or a scrollable element, in a direction.",
@@ -258,6 +275,7 @@ object Tools {
         val primitive = element as? JsonPrimitive
         val text = primitive?.takeIf { it.isString }?.content
         return when (field.kind) {
+            Kind.FORM -> formFields(element)
             Kind.STRING -> {
                 require(text != null) { "${field.name} must be a string" }
                 require(text.length in field.min..field.max) { "${field.name} must be ${field.min} to ${field.max} characters" }
@@ -281,14 +299,48 @@ object Tools {
         }
     }
 
+    private fun formFields(element: JsonElement): List<FormField> {
+        val items = element as? JsonArray
+        require(items != null && items.size in 1..MAX_FIELDS) { "fields must be a list of 1 to $MAX_FIELDS fields" }
+        val fields = items.map { item ->
+            val entry = item as? JsonObject
+            require(entry != null && entry.keys == setOf("node_id", "text")) { "each field needs node_id and text only" }
+            fun string(name: String, max: Int): String {
+                val value = (entry[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
+                require(value != null && value.length in 1..max) { "$name must be 1 to $max characters" }
+                return value
+            }
+            FormField(string("node_id", 20), string("text", 1000))
+        }
+        require(fields.map { it.nodeId }.distinct().size == fields.size) { "each field needs a different node_id" }
+        return fields
+    }
+
     /** Only keywords that strict tool use supports. Length and range limits go in the description and are enforced by [parse]. */
     private fun schemaOf(spec: Spec): JsonObject = buildJsonObject {
         put("type", "object")
         putJsonObject("properties") {
             for (field in spec.fields) {
                 putJsonObject(field.name) {
-                    put("type", if (field.kind == Kind.INTEGER) "integer" else if (field.kind == Kind.BOOLEAN) "boolean" else "string")
+                    put(
+                        "type",
+                        when (field.kind) {
+                            Kind.INTEGER -> "integer"
+                            Kind.BOOLEAN -> "boolean"
+                            Kind.FORM -> "array"
+                            Kind.STRING, Kind.CHOICE -> "string"
+                        },
+                    )
                     put("description", describe(field))
+                    if (field.kind == Kind.FORM) putJsonObject("items") {
+                        put("type", "object")
+                        putJsonObject("properties") {
+                            putJsonObject("node_id") { put("type", "string") }
+                            putJsonObject("text") { put("type", "string") }
+                        }
+                        putJsonArray("required") { add("node_id"); add("text") }
+                        put("additionalProperties", false)
+                    }
                     if (field.kind == Kind.CHOICE) putJsonArray("enum") { field.choices.forEach { add(it) } }
                 }
             }

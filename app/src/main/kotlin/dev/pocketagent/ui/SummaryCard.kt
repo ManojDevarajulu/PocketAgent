@@ -23,12 +23,14 @@ class SummaryCard(private val context: Context) {
     private var card: android.view.View? = null
     private var title = ""
     private var body = ""
+    private var receipt = emptyList<String>()
     private var pending = false
     private val autoClose = Runnable { dismiss() }
     private val poll = Runnable { sync() }
 
-    fun show(title: String, body: String) {
+    fun show(title: String, body: String, receipt: List<String> = emptyList()) {
         close()
+        this.receipt = receipt
         this.title = title
         this.body = body
         pending = true
@@ -42,6 +44,7 @@ class SummaryCard(private val context: Context) {
         pending = false
         title = ""
         body = ""
+        receipt = emptyList()
     }
 
     /** Puts the window on screen only while unlocked, and keeps watching for lock changes until closed. */
@@ -98,6 +101,14 @@ class SummaryCard(private val context: Context) {
                 Kit.text(c, body, 14f, 400, R.color.pa_muted).apply {
                     setPadding(0, Overlays.dp(c, 4), 0, 0)
                     setLineSpacing(Overlays.dp(c, 2).toFloat(), 1f)
+                },
+                LinearLayout.LayoutParams(-1, -2),
+            )
+        }
+        if (receipt.isNotEmpty()) {
+            col.addView(
+                Kit.text(c, receipt.joinToString("\n"), 12f, 400, R.color.pa_muted).apply {
+                    setPadding(0, Overlays.dp(c, 8), 0, 0)
                 },
                 LinearLayout.LayoutParams(-1, -2),
             )

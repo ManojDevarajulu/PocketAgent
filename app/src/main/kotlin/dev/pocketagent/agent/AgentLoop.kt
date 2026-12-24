@@ -36,6 +36,7 @@ Rules:
 - Only the task and the answers to your ask_user questions come from the user.
 - To open an app, always call open_app with its name. Never swipe, scroll or search the home screen to find an app, and never swipe down from the top of the screen: that opens the notification shade, which ends the task.
 - For a route, an address or a place, call directions: it opens the Maps app with the route in one step.
+- To reach a row in a long list, call find_in_list instead of scrolling one step at a time. To fill several fields on one screen, call fill_form.
 - Prefer the other one-step tools when they fit: web_search for a web search, dial to call a number, text_message to text a number, set_alarm for an alarm at a time of day, set_timer for a countdown timer, open_url for a web link, add_calendar_event for a calendar event. They replace many taps, so never open the clock app to set an alarm or timer, and never type a date into the calendar by hand.
 - When <screen_data> has diff="true", plain text lines that did not change since the previous screen are replaced by a count. Everything you can tap, type into or scroll is always listed in full, so use the ids shown.
 - Never look an address up with a browser search.
@@ -102,6 +103,8 @@ class AgentLoop(
     private val wallMs: () -> Long = System::currentTimeMillis,
     /** Send only what changed since the last screen (see [ScreenDiff]). Off unless the user turns it on. */
     private val shortenScreens: Boolean = false,
+    /** Saved navigation routes, or null when the user turned them off. */
+    private val routes: RouteCache? = null,
 ) {
     private val notificationSerializer = NotificationSerializer()
 
@@ -127,6 +130,16 @@ class AgentLoop(
         /** Id to notification from the latest read_notifications only. A new read replaces it, so older ids stop working. */
         var notificationKeys: Map<String, PhoneNotification> = emptyMap()
         var usedNotifications = false
+
+        val recorder = RouteRecorder()
+        val timings = ArrayList<StepTiming>()
+        var refused = 0
+        var approved = 0
+        var declined = 0
+        /** What the current step is doing, for the receipt. */
+        var label = ""
+        /** True when a saved route stopped before its end. */
+        var diverged = false
         /** Notification keys already replied to in this task. A first reply to one is not a screen action, see [replyNotification]. */
         val repliedKeys = HashSet<String>()
     }
@@ -137,7 +150,9 @@ class AgentLoop(
     }
 
     suspend fun run(task: String, initialScreen: Screen): TaskOutcome {
-        (gate.checkApp(initialScreen) as? Verdict.Block)?.let { return end(EndReason.BLOCKED_APP, it.reason) }
+        (gate.checkApp(initialScreen) as? Verdict.Block)?.let {
+            return end(EndReason.BLOCKED_APP, it.reason).copy(receipt = ActionReceipt(refused = 1))
+        }
 
         val notificationsOn = notifications?.hasAccess() == true
         val tools = Tools.definitions.filter {
@@ -149,8 +164,16 @@ class AgentLoop(
         run.lastScreenText = serialized
         run.stuck.afterAction(forComparison(serialized))
         val startMs = nowMs()
-        val outcome = runSteps(run, task, serialized, initialScreen)
+        val route = routes?.load(task)
+        val outcome = try {
+            val replayEnd = route?.let { replay(run, it) }
+            replayEnd ?: runSteps(run, task, serialized, initialScreen)
+        } catch (e: DeviceUnavailable) {
+            end(EndReason.DEVICE_UNAVAILABLE, e.reason)
+        }
+        remember(run, task, outcome, hadRoute = route != null)
         return outcome.copy(
+            receipt = ActionReceipt(run.timings.toList(), run.refused, run.approved, run.declined),
             usage = run.session.usage,
             stats = TaskStats(run.steps, run.modelMs, nowMs() - startMs),
             usedNotifications = run.usedNotifications,
@@ -158,13 +181,27 @@ class AgentLoop(
     }
 
     private suspend fun runSteps(run: Run, task: String, serialized: String, initialScreen: Screen): TaskOutcome {
-        var turn = Turn("Task: $task\n\n$serialized", systemNote = firstVisitNote(run, initialScreen.packageName))
+        val replayed = run.timings.size
+        // A replay that stopped early may still have moved the screen.
+        var turn = if (run.screen === initialScreen) {
+            Turn("Task: $task\n\n$serialized", systemNote = firstVisitNote(run, initialScreen.packageName))
+        } else {
+            // The model never saw the screens in between, so it gets the current one in full.
+            val text = serializer.serialize(run.screen)
+            run.lastScreenText = text
+            Turn(
+                "Task: $task\n\n$text",
+                systemNote = listOfNotNull(REPLAY_NOTE.takeIf { replayed > 0 }, firstVisitNote(run, run.screen.packageName))
+                    .joinToString("\n").ifEmpty { null },
+            )
+        }
 
-        repeat(maxSteps) {
+        repeat(maxSteps - replayed) {
             val sentAt = nowMs()
             val result = run.session.send(turn)
             run.modelMs += nowMs() - sentAt
             run.steps++
+            run.label = "Thinking"
             val step = when (result) {
                 is LlmResult.Refused -> return end(EndReason.REFUSED, result.explanation ?: "The model declined this task.")
                 is LlmResult.Failed -> return end(if (result.kind == FailureKind.AUTH) EndReason.AUTH_ERROR else EndReason.LLM_ERROR, result.message)
@@ -172,9 +209,11 @@ class AgentLoop(
                 is LlmResult.Call -> try {
                     handle(run, result)
                 } catch (e: DeviceUnavailable) {
+                    run.timings += StepTiming(run.label, nowMs() - sentAt)
                     return end(EndReason.DEVICE_UNAVAILABLE, e.reason)
                 }
             }
+            run.timings += StepTiming(run.label, nowMs() - sentAt)
             when (step) {
                 is Step.End -> return step.outcome
                 is Step.Next -> turn = step.turn
@@ -189,7 +228,16 @@ class AgentLoop(
         val parsed = Tools.parse(call.name, call.input)
         val tool = parsed.getOrNull() ?: return invalid(run, call, parsed.exceptionOrNull()?.message ?: "invalid tool call")
         run.invalidInARow = 0
+        run.label = Captions.forAction(tool, null)
+        // Only plain navigation can be replayed; these need the user's words or an answer, or send something.
+        if (tool is ToolCall.AskUser || tool is ToolCall.ReplyNotification || tool == ToolCall.ReadNotifications ||
+            tool is ToolCall.FillForm
+        ) {
+            run.recorder.spoil()
+        }
         return when (tool) {
+            is ToolCall.FindInList -> findInList(run, call, tool)
+            is ToolCall.FillForm -> fillForm(run, call, tool)
             is ToolCall.Done -> Step.End(TaskOutcome(EndReason.DONE, tool.success, tool.summary))
             is ToolCall.Screenshot -> screenshot(run, call)
             is ToolCall.Wait -> wait(run, call, tool)
@@ -217,8 +265,14 @@ class AgentLoop(
 
         when (val verdict = gate.check(resolved.action, screen, irreversible)) {
             Verdict.Allow -> Unit
-            is Verdict.Block -> return Step.Next(toolError(call, verdict.reason))
+            is Verdict.Block -> {
+                run.refused++
+                run.recorder.spoil()
+                run.label += " (refused)"
+                return Step.Next(toolError(call, verdict.reason))
+            }
             is Verdict.Confirm -> {
+                run.recorder.spoil()
                 val request = ConfirmRequest(
                     action = Captions.forAction(tool, resolved.target),
                     target = resolved.target?.takeUnless { it.isPassword }?.label()?.let { Captions.oneLine(it, MAX_TARGET) }?.takeIf { it.isNotEmpty() }
@@ -226,12 +280,14 @@ class AgentLoop(
                     app = screen.appLabel ?: screen.packageName,
                     detail = run.lastTyped,
                 )
-                if (!confirmed(request)) return afterWaiting(run, toolError(call, "user declined"))
+                if (!confirmed(run, request)) return afterWaiting(run, toolError(call, "user declined"))
             }
         }
 
-        ui.onCaption(Captions.forAction(tool, resolved.target))
+        caption(run, Captions.forAction(tool, resolved.target))
+        record(run, tool, resolved)
         val result = device.perform(resolved.action)
+        if (result is ActionResult.Failed) run.recorder.spoil()
         if (result is ActionResult.Ok && tool is ToolCall.TypeText) run.lastTyped = tool.text.take(MAX_DETAIL)
         if (result is ActionResult.Ok && tool is ToolCall.TextMessage) run.lastTyped = tool.body.take(MAX_DETAIL)
         return afterAction(run, call, result, scrolled = tool is ToolCall.Scroll)
@@ -287,7 +343,10 @@ class AgentLoop(
         val app = item.appLabel?.takeIf { it.isNotBlank() } ?: item.packageName
         val sender = listOf(item.conversation, item.title).firstOrNull { !it.isNullOrBlank() } ?: app
         val action = DeviceAction.ReplyToNotification(item.key, item.packageName, item.appLabel, sender, tool.text)
-        (gate.check(action, run.screen, true) as? Verdict.Block)?.let { return Step.Next(toolError(call, it.reason)) }
+        (gate.check(action, run.screen, true) as? Verdict.Block)?.let {
+            run.refused++
+            return Step.Next(toolError(call, it.reason))
+        }
 
         val request = ConfirmRequest(
             action = Captions.forReply(sender, app),
@@ -295,9 +354,9 @@ class AgentLoop(
             app = Captions.oneLine(app, MAX_TARGET),
             detail = tool.text,
         )
-        if (!confirmed(request)) return afterWaiting(run, toolError(call, "user declined"))
+        if (!confirmed(run, request)) return afterWaiting(run, toolError(call, "user declined"))
 
-        ui.onCaption(Captions.forReply(sender, app))
+        caption(run, Captions.forReply(sender, app))
         val result = portCall { port.reply(item.key, tool.text) } ?: ActionResult.Failed(REPLY_UNCONFIRMED)
         // A sent reply never changes the screen, so replying to three people must not look stuck. Only the first
         // reply to each notification is skipped: re-sending to the same one, or failing, still counts.
@@ -330,13 +389,176 @@ class AgentLoop(
         return Step.Next(error.copy(text = next.text, systemNote = next.note))
     }
 
-    private suspend fun confirmed(request: ConfirmRequest): Boolean {
+    private suspend fun confirmed(run: Run, request: ConfirmRequest): Boolean {
         ui.onWaitingForUser(true)
-        try {
-            return withTimeoutOrNull(confirmTimeoutMs) { ui.confirm(request) } ?: false
+        val yes = try {
+            withTimeoutOrNull(confirmTimeoutMs) { ui.confirm(request) } ?: false
         } finally {
             ui.onWaitingForUser(false)
         }
+        if (yes) run.approved++ else run.declined++
+        return yes
+    }
+
+    private fun caption(run: Run, text: String) {
+        run.label = text
+        ui.onCaption(text)
+    }
+
+    private fun record(run: Run, tool: ToolCall, resolved: Resolved) {
+        val screen = run.screen
+        when (tool) {
+            is ToolCall.Tap -> if (tool.nodeId == null) run.recorder.spoil() else run.recorder.tap(screen, resolved.target)
+            is ToolCall.Scroll ->
+                if (tool.nodeId == null) run.recorder.add(RouteStep.Scroll(screen.packageName, tool.direction)) else run.recorder.spoil()
+            is ToolCall.OpenApp -> run.recorder.add(RouteStep.OpenApp(tool.name))
+            ToolCall.Back -> run.recorder.add(RouteStep.Back)
+            ToolCall.Home -> run.recorder.add(RouteStep.Home)
+            // Typed words and one-step shortcuts carry what the user said, so such a run is not saved.
+            else -> run.recorder.spoil()
+        }
+    }
+
+    /** Keeps the route of a task that worked, and drops one that no longer leads there. */
+    private fun remember(run: Run, task: String, outcome: TaskOutcome, hadRoute: Boolean) {
+        val cache = routes ?: return
+        if (outcome.reason == EndReason.DONE && outcome.success) {
+            val route = run.recorder.route().takeUnless { run.usedNotifications }
+            if (route != null) cache.save(task, route) else if (run.diverged) cache.remove(task)
+        } else if (hadRoute && outcome.reason in ROUTE_AT_FAULT) {
+            cache.remove(task)
+        }
+    }
+
+    /**
+     * Does the saved steps without the model. Every step is checked by the gate again, and the first one that does
+     * not match the screen, or would need the user's approval, stops the replay so the model takes over from there.
+     * Returns an outcome only when the task must end.
+     */
+    private suspend fun replay(run: Run, route: Route): TaskOutcome? {
+        for (step in route.steps.take(maxSteps - 1)) {
+            val started = nowMs()
+            val found = if (step is RouteStep.Find) {
+                if (run.screen.packageName != step.packageName) null else when (search(run, step.label)) {
+                    Search.FOUND -> Unit
+                    Search.BLOCKED -> return end(EndReason.BLOCKED_APP, BLOCKED_DURING_TASK)
+                    Search.MISSING -> null
+                }
+            } else {
+                val next = RouteReplay.action(step, run.screen)
+                val verdict = next?.let { gate.check(it.first, run.screen, false) }
+                if (verdict is Verdict.Block) run.refused++
+                if (next == null || verdict != Verdict.Allow) {
+                    null
+                } else {
+                    caption(run, captionFor(step))
+                    if (device.perform(next.first) is ActionResult.Failed) {
+                        null
+                    } else {
+                        observe(run) ?: return end(EndReason.BLOCKED_APP, BLOCKED_DURING_TASK)
+                        Unit
+                    }
+                }
+            }
+            if (found == null) {
+                run.diverged = true
+                break
+            }
+            run.recorder.replayed(step)
+            run.timings += StepTiming(captionFor(step), nowMs() - started, replayed = true)
+        }
+        // A replay is not the model repeating itself.
+        run.stuck.reset()
+        run.stuck.afterAction(forComparison(serializer.serialize(run.screen)))
+        return null
+    }
+
+    private fun captionFor(step: RouteStep): String = when (step) {
+        is RouteStep.Tap -> "Tapping " + Captions.oneLine(step.label)
+        is RouteStep.Find -> "Searching the list"
+        is RouteStep.Scroll -> "Scrolling ${step.direction.name.lowercase()}"
+        is RouteStep.OpenApp -> "Opening " + Captions.oneLine(step.name)
+        RouteStep.Back -> "Going back"
+        RouteStep.Home -> "Going home"
+    }
+
+    private enum class Search { FOUND, MISSING, BLOCKED }
+
+    /** Scrolls until a row matching [query] is on the current screen. Only scrolls, each one checked by the gate. */
+    private suspend fun search(run: Run, query: String): Search {
+        val search = ListSearch(query)
+        while (search.match(run.screen) == null) {
+            val direction = search.next(forComparison(serializer.serialize(run.screen))) ?: return Search.MISSING
+            val scroll = DeviceAction.Scroll(direction, null)
+            if (gate.check(scroll, run.screen, false) != Verdict.Allow) return Search.MISSING
+            if (device.perform(scroll) is ActionResult.Failed) return Search.MISSING
+            observe(run) ?: return Search.BLOCKED
+        }
+        return Search.FOUND
+    }
+
+    private suspend fun findInList(run: Run, call: LlmResult.Call, tool: ToolCall.FindInList): Step {
+        caption(run, Captions.forAction(tool, null))
+        val app = run.screen.packageName
+        val result = search(run, tool.text)
+        if (result == Search.BLOCKED) return Step.End(end(EndReason.BLOCKED_APP, BLOCKED_DURING_TASK))
+        val row = ListSearch(tool.text).match(run.screen)
+        val label = row?.label()
+        if (label == null) run.recorder.spoil() else run.recorder.add(RouteStep.Find(app, label))
+        val content = if (row == null) {
+            "not found: no row with that text anywhere in this list"
+        } else {
+            "found: node ${row.id} on the screen below"
+        }
+        return fresh(run, ToolResult(call.callId, content, isError = row == null))
+    }
+
+    /**
+     * Types into several fields, never submitting. All of them are checked before the first is typed. Ids change
+     * after each one, so each later field is found again by its label, or by its place when the label is shared.
+     */
+    private suspend fun fillForm(run: Run, call: LlmResult.Call, tool: ToolCall.FillForm): Step {
+        val targets = tool.fields.map { field ->
+            run.screen.find(field.nodeId)?.takeIf { it.editable || it.isPassword }
+                ?: return Step.Next(toolError(call, "node ${field.nodeId} is not an editable field on the current screen"))
+        }
+        for ((node, field) in targets.zip(tool.fields)) {
+            val verdict = gate.check(DeviceAction.TypeText(node, field.text), run.screen, false)
+            if (verdict is Verdict.Block) {
+                run.refused++
+                return Step.Next(toolError(call, "${verdict.reason}; nothing was typed"))
+            }
+        }
+        caption(run, Captions.forAction(tool, null))
+        var typed = 0
+        for ((original, field) in targets.zip(tool.fields)) {
+            val node = if (typed == 0) original else sameField(run.screen, original) ?: break
+            val action = DeviceAction.TypeText(node, field.text)
+            if (gate.check(action, run.screen, false) != Verdict.Allow) break
+            if (device.perform(action) is ActionResult.Failed) break
+            typed++
+            run.lastTyped = field.text.take(MAX_DETAIL)
+            observe(run) ?: return Step.End(end(EndReason.BLOCKED_APP, BLOCKED_DURING_TASK))
+        }
+        val all = typed == tool.fields.size
+        val content = if (all) "ok" else "typed $typed of ${tool.fields.size} fields, then the form changed; check it before going on"
+        return fresh(run, ToolResult(call.callId, content, isError = !all))
+    }
+
+    private fun sameField(screen: Screen, original: ScreenNode): ScreenNode? {
+        val editable = screen.all().filter { it.editable && !it.isPassword && it.packageName == original.packageName }.toList()
+        return editable.singleOrNull { it.label() == original.label() && it.role == original.role }
+            ?: editable.singleOrNull { it.bounds == original.bounds && it.role == original.role }
+    }
+
+    /** The result of a tool that looked at several screens: the model gets the last one in full. */
+    private fun fresh(run: Run, result: ToolResult): Step {
+        val text = serializer.serialize(run.screen)
+        run.lastScreenText = text
+        run.stuck.reset()
+        run.stuck.afterAction(forComparison(text))
+        val note = listOfNotNull(firstVisitNote(run, run.screen.packageName), sparseNote(run.screen)).joinToString("\n").ifEmpty { null }
+        return Step.Next(Turn(text, result, systemNote = note))
     }
 
     private suspend fun screenshot(run: Run, call: LlmResult.Call): Step {
@@ -376,7 +598,10 @@ class AgentLoop(
     private suspend fun observe(run: Run): Observation? {
         val screen = device.readScreen()
         run.screen = screen
-        if (gate.checkApp(screen) is Verdict.Block) return null
+        if (gate.checkApp(screen) is Verdict.Block) {
+            run.refused++
+            return null
+        }
         val text = serializer.serialize(screen)
         val shown = if (shortenScreens) ScreenDiff.shorten(run.lastScreenText, text) ?: text else text
         run.lastScreenText = text
@@ -450,6 +675,9 @@ class AgentLoop(
         const val SCROLL_END = "ok, but the screen did not change: you are at the end of the list, so nothing more can be read by scrolling"
         const val ACCESS_OFF = "notification access is off; open the app instead"
         const val REPLY_UNCONFIRMED = "the app did not confirm the reply (it may or may not have been sent); tell the user instead of retrying"
+        const val BLOCKED_DURING_TASK = "The task moved into an app that is on the block list."
+        const val REPLAY_NOTE = "Some steps of this task were just done from a saved route. Check that the screen is what the task needs, then continue, or call done."
+        val ROUTE_AT_FAULT = setOf(EndReason.DONE, EndReason.STUCK, EndReason.STEP_LIMIT, EndReason.BLOCKED_APP)
         val NODE_ID = Regex("""\[[a-z]\d+\]""")
     }
 }

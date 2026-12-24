@@ -18,6 +18,8 @@ object Captions {
     fun forAction(call: ToolCall, target: ScreenNode?): String = when (call) {
         is ToolCall.Tap -> "Tapping " + (labelOf(target) ?: "an item")
         is ToolCall.TypeText -> (if (call.submit) "Searching in " else "Typing into ") + (labelOf(target) ?: "a field")
+        is ToolCall.FindInList -> "Searching the list"
+        is ToolCall.FillForm -> "Filling in the form"
         is ToolCall.Scroll -> "Scrolling ${call.direction.name.lowercase()}"
         ToolCall.Back -> "Going back"
         ToolCall.Home -> "Going home"

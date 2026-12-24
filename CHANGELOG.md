@@ -6,6 +6,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+* Receipt after each task: steps, times, refusals and confirmations.
+* Reuse routes: repeat navigation without a model call per step (on by default, in Settings).
+* `find_in_list` and `fill_form` tools.
+* Setup hints for Gemini and Groq keys, and for HTTPS on local servers.
+* `bench/` scenarios, `llms.txt`.
+
+### Fixed
+* Documentation no longer says plain `http` works for local servers; Android blocks it.
+
+---
+
 ## [0.2.0] - November 2026
 
 ### Added

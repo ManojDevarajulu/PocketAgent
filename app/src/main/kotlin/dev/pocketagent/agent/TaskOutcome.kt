@@ -12,6 +12,7 @@ data class TaskOutcome(
     val stats: TaskStats = TaskStats(),
     /** True once the task read the phone's notifications, so their content may be in [summary]. */
     val usedNotifications: Boolean = false,
+    val receipt: ActionReceipt = ActionReceipt(),
 )
 
 /**
