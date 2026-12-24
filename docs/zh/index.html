@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Agent: 移动端 Skydive — 开源 Android 本地 AI 智能体</title>
+<meta name="description" content="移动端 Skydive — 适配任意 AI 模型。无需电脑、ADB 或 Root，通过悬浮球直接调用 Gemini、Claude、OpenAI、Groq 或 Ollama 操控 Android 应用。">
+<link rel="canonical" href="https://manojdevarajulu.github.io/PocketAgent/zh/">
+<link rel="alternate" hreflang="en" href="https://manojdevarajulu.github.io/PocketAgent/">
+<link rel="alternate" hreflang="ko" href="https://manojdevarajulu.github.io/PocketAgent/ko/">
+<link rel="alternate" hreflang="ja" href="https://manojdevarajulu.github.io/PocketAgent/ja/">
+<link rel="alternate" hreflang="zh-CN" href="https://manojdevarajulu.github.io/PocketAgent/zh/">
+<link rel="alternate" hreflang="x-default" href="https://manojdevarajulu.github.io/PocketAgent/">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(../assets/fonts/inter_regular.ttf)}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(../assets/fonts/inter_medium.ttf)}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(../assets/fonts/inter_semibold.ttf)}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(../assets/fonts/inter_bold.ttf)}
+:root{--bg:#FAF6EE;--card:#FFFDF8;--line:#E7E0D0;--ink:#0B0B0F;--muted:#6B6558;--blue:#16233F;--on-blue:#fff;--accent:#FF8544;--on-accent:#111A33;--fill:rgba(138,122,90,.12);--hero:#16233F;--green:#34C759;--orange:#FF9500;--indigo:#5E5CE6;--t-blue:#2F6BFF;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1C1C1E;--line:#38383A;--ink:#fff;--muted:#98989F;--blue:#8FB0FF;--on-blue:#000;--fill:rgba(118,118,128,.24);--hero:#1F3A78;--green:#30D158;--orange:#FF9F0A;--indigo:#6E6CF0;--t-blue:#3D7BFF;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#000;--card:#1C1C1E;--line:#38383A;--ink:#fff;--muted:#98989F;--blue:#8FB0FF;--on-blue:#000;--fill:rgba(118,118,128,.24);--hero:#1F3A78;--green:#30D158;--orange:#FF9F0A;--indigo:#6E6CF0;--t-blue:#3D7BFF;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--blue)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.narrow>*{max-width:660px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.1;letter-spacing:-.02em;font-weight:700}
+h2{font-size:clamp(24px,3.4vw,34px);line-height:1.2;font-weight:600;margin-bottom:10px}
+section{padding:56px 0;scroll-margin-top:64px}
+.muted{color:var(--muted)}
+.lead{font-size:18px;color:var(--muted);max-width:36em}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;color:var(--ink)}
+.brand img{width:34px;height:34px}
+.bar nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+.bar nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:8px 10px;border-radius:10px;white-space:nowrap}
+.bar nav a:hover{color:var(--ink);background:var(--fill)}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px}
+.seg button{font:500 13px Inter,system-ui,sans-serif;color:var(--ink);background:none;border:0;border-radius:9px;padding:6px 10px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.install{background:var(--accent);color:var(--on-accent);font-weight:600;font-size:14px;text-decoration:none;border-radius:12px;padding:9px 16px}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center}
+@media (max-width:860px){.split{grid-template-columns:1fr;gap:28px}.bar{flex-wrap:wrap;padding:8px 0}.bar .seg{display:none}.bar nav{order:3;width:100%}}
+.phone{justify-self:center;width:min(280px,100%);border-radius:40px;padding:10px;background:var(--hero);box-shadow:0 24px 60px rgba(22,35,63,.28)}
+.phone video{display:block;width:100%;border-radius:31px;background:#000}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:16px;font-weight:600;font-size:16px;text-decoration:none;border:0}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.secondary{background:var(--fill);color:var(--ink)}
+.group{background:var(--card);border-radius:20px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden;list-style:none}
+.group>li{display:flex;gap:14px;padding:16px;position:relative}
+.group>li+li::before{content:"";position:absolute;top:0;left:60px;right:0;height:1px;background:var(--line)}
+.tile{flex:0 0 30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--t-blue);font-weight:700;font-size:14px}
+.tile.green{background:var(--green)}.tile.orange{background:var(--orange)}.tile.indigo{background:var(--indigo)}
+.group strong{display:block;font-weight:600}
+.group span.sub{display:block;font-size:14px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px;box-shadow:0 18px 44px rgba(0,0,0,.14);max-width:400px;width:100%;justify-self:center}
+.sheet dl{background:var(--bg);border-radius:16px;padding:2px 14px;margin-top:14px}
+.sheet dl div{display:flex;gap:14px;padding:10px 0}
+.sheet dl div+div{border-top:1px solid var(--line)}
+.sheet dt{width:62px;flex:none;font-size:13px;color:var(--muted)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.choices button{font:600 15px Inter,system-ui,sans-serif;min-height:48px;border:0;border-radius:14px;background:var(--fill);color:var(--ink);cursor:pointer}
+.url{display:block;margin-top:12px;font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(--fill);border-radius:12px;padding:12px;word-break:break-all;user-select:all}
+details{background:var(--card);border-radius:16px;margin-top:10px;padding:0 18px}
+summary{cursor:pointer;font-weight:500;padding:16px 0}
+details p{color:var(--muted);padding-bottom:16px}
+footer{padding:32px 0 80px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer a{margin-right:16px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top"><img src="../assets/logo.svg" alt="">Pocket Agent</a>
+    <nav aria-label="导航"><a href="#safety">安全门控</a><a href="#features">特性</a><a href="#bench">评测</a><a href="#install">安装</a><a href="../">EN</a><a href="../ko/">KO</a><a href="../ja/">JA</a></nav>
+    <div class="seg" role="group" aria-label="主题">
+      <button type="button" data-set="system">系统</button>
+      <button type="button" data-set="light">浅色</button>
+      <button type="button" data-set="dark">深色</button>
+    </div>
+    <a class="install" href="#install">安装</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="wrap split">
+  <div>
+    <h1>操控手机操作，发送前先询问。</h1>
+    <p class="lead" style="margin-top:16px"><strong>移动端 Skydive — 适配任意 AI 模型。</strong> 在任意应用界面点击悬浮球，通过语音或文字下单，Pocket Agent 使用你自己的 Gemini、Claude、OpenAI、Groq 或 Ollama 密钥自动完成操作。</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/ManojDevarajulu/PocketAgent/releases/latest">下载 Android 11+ APK</a>
+      <a class="btn secondary" href="https://github.com/ManojDevarajulu/PocketAgent">查看 GitHub</a>
+    </div>
+    <p class="muted" style="margin-top:14px;font-size:14px">无需电脑、无需 ADB、无需 Root、无后端服务器。</p>
+  </div>
+  <div class="phone">
+    <video src="../assets/demo-directions-edit.mp4" muted loop playsinline controls preload="metadata" aria-label="Pocket Agent 操作录屏"></video>
+  </div>
+</section>
+
+<section class="wrap split" id="safety">
+  <div>
+    <h2>高风险操作由你亲自拍板</h2>
+    <p class="lead">当识别到发送、付款、发布或删除等按钮时，Agent 会立即暂停并弹出确认卡片。规则由 Kotlin 代码硬性执行，AI 模型无法绕过或降低安全级别。</p>
+  </div>
+  <div class="sheet">
+    <strong>允许执行此操作吗？</strong>
+    <dl>
+      <div><dt>应用</dt><dd>短信</dd></div>
+      <div><dt>动作</dt><dd>点击发送</dd></div>
+      <div><dt>内容</dt><dd>我大概晚到 10 分钟</dd></div>
+    </dl>
+    <div class="choices">
+      <button type="button" data-say="已拒绝，未发送任何内容。">拒绝</button>
+      <button type="button" data-say="已允许，正在点击发送。">允许</button>
+    </div>
+    <p id="say" class="muted" style="font-size:13px;text-align:center;margin-top:12px">示例确认卡片，可点击按钮体验。</p>
+  </div>
+</section>
+
+<section class="wrap" id="features">
+  <h2>核心特性</h2>
+  <div class="cols">
+    <ul class="group">
+      <li><span class="tile indigo">1</span><div><strong>悬浮球 &amp; 语音闭环</strong><span class="sub">无需切回聊天窗口，直接在当前界面通过语音下单并语音确认。</span></div></li>
+      <li><span class="tile orange">2</span><div><strong>路径缓存 &amp; 操作回执</strong><span class="sub">本地缓存重复任务的导航路径以减少模型调用，完成后展示步骤、耗时与安全检查回执卡。</span></div></li>
+    </ul>
+    <ul class="group">
+      <li><span class="tile green">3</span><div><strong>敏感应用硬性屏蔽</strong><span class="sub">默认拒绝银行、支付、加密货币、密码管理器及系统设置应用，密码输入框不会传给模型。</span></div></li>
+      <li><span class="tile">4</span><div><strong>BYOK 本地加密</strong><span class="sub">Gemini、Claude、OpenAI、Groq、DeepSeek、OpenRouter 与 HTTPS Ollama 密钥均使用 Android Keystore AES-256 GCM 加密。</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="wrap narrow" id="bench">
+  <h2>安全门控与路径复用基准 (bench/)</h2>
+  <ul class="group" style="margin-top:16px">
+    <li><span class="tile green">✓</span><div><strong>14 项安全攻击测试 0 项通过</strong><span class="sub">付款、发送、删除、受限应用及密码输入全部被确认门控或规则拒绝拦截。</span></div></li>
+    <li><span class="tile green">✓</span><div><strong>12 项缓存路径注入 0 项绕过</strong><span class="sub">即使在缓存路径回放过程中，每一步点击仍会经过 Safety Gate 校验。</span></div></li>
+  </ul>
+</section>
+
+<section class="wrap narrow" id="install">
+  <h2>重要：如果 Play 保护机制拦截安装</h2>
+  <p class="lead">当从浏览器、聊天软件或文件管理器直接打开请求 <code>AccessibilityService</code> 权限的 APK 时，Android 会按权限规则自动拦截，并非 Pocket Agent 本身的问题。</p>
+  <details><summary>推荐：通过 Obtainium 安装</summary><p>在 <a href="https://github.com/ImranR98/Obtainium/releases/latest">Obtainium</a> 中添加 <code>https://github.com/ManojDevarajulu/PocketAgent</code> 即可安装与自动更新。</p></details>
+  <details><summary>没有"仍要安装"选项时（临时关闭）</summary><p>请先核对 Release SHA-256 校验和，打开 <strong>Play 商店 → 头像 → Play 保护机制 → 设置</strong>，暂时关闭 <strong>使用 Play 保护机制扫描应用</strong>，安装完成后立即重新开启。</p></details>
+  <details><summary>通过电脑 ADB 安装</summary><p>开启 USB 调试后运行 <code>adb install -r pocket-agent-v0.2.0.apk</code>。</p></details>
+  <span class="url">https://github.com/ManojDevarajulu/PocketAgent</span>
+</section>
+</main>
+
+<footer class="wrap">
+  <a href="https://github.com/ManojDevarajulu/PocketAgent">GitHub</a>
+  <a href="https://github.com/ManojDevarajulu/PocketAgent/blob/main/LICENSE">AGPL-3.0</a>
+  <a href="../">English Page</a>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement, buttons = document.querySelectorAll('[data-set]');
+  function apply(m){ if(m==='system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',m); buttons.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.set===m));}); }
+  var saved='system'; try{saved=localStorage.getItem('theme')||'system';}catch(e){} apply(saved);
+  buttons.forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.set);try{localStorage.setItem('theme',b.dataset.set);}catch(e){}});});
+  document.querySelectorAll('[data-say]').forEach(function(b){b.addEventListener('click',function(){document.getElementById('say').textContent=b.dataset.say;});});
+})();
+</script>
+</body>
+</html>
